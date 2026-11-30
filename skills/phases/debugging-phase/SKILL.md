@@ -17,7 +17,7 @@ description: >-
 - **Delivery-internal inputs:** `implement-spec` validation failure or `review-phase` runtime failure
 - **Wraps:** `$verify-behavior`, `$debug-agent`, optional readonly `$parallel-research`, bounded fixes, focused tests or scenario reruns, review handoff
 - **Owns:** evidence matrices, cited log references, hypothesis status, fix verification
-- **Exit conditions:** bug fixed, concrete blocker proven, or `human_steering_required`; inside AFK `delivery-phase`, see [Inside AFK Delivery](#inside-afk-delivery)
+- **Exit conditions:** bug fixed, concrete blocker proven, or `human_steering_required`
 
 ## Use When
 
@@ -41,22 +41,14 @@ description: >-
 2. **Set bounds.**
    - Define owned files, systems, and scenarios.
    - For delivery-internal debugging, patch only inside the active delivery scope.
-   - Standalone: if the next action exceeds these bounds, retain the evidence and required
-     decision; return `human_steering_required` and stop. Inside AFK
-     `delivery-phase`, follow [Inside AFK Delivery](#inside-afk-delivery).
+   - If the next action exceeds these bounds, retain the evidence and required
+     decision; return `human_steering_required` and stop.
 3. **Reproduce visible behavior.**
    - Before forming hypotheses or starting fix work, run `$verify-behavior` in
      `reproduce` mode when the reported behavior is visibly exercisable.
    - Seed the evidence matrix with the reproduction status and cited evidence.
    - A blocked reproduction is evidence of the blocker, not false confirmation
      that the failure occurred or disappeared.
-   - For a State Bug symptom, resolve the installed `$model-checking`; when it
-     is absent, write "State Assurance skipped: model-checking not installed".
-     Otherwise run its Model, Check, Prove and Show stages on the symptom's
-     flow through the code-first intake. Write the as-is Model and its Lead
-     Ledger, `<flow>.leads.md`, beside the code. A Model Counterexample of a
-     failed Claim is the reproduction: seed the evidence matrix with the Claim
-     name and its Trace Diagram.
 4. **Run `$debug-agent`.**
    - Build 3-5 hypotheses.
    - Instrument or inspect with runtime evidence.
@@ -90,14 +82,6 @@ description: >-
      as the Mutant. In delivery-internal mode, the rule also gets a
      [Spec Invariant](../create-spec/assets/SPEC-TEMPLATE.md) row in `SPEC.md`;
      a standalone fix stops at the property.
-   - For a State Bug reproduced by a Model Counterexample in step 3: apply the
-     fix to a copy of the Model with the same Claims and bounds, and run the
-     Model Runner `compare` bug ↔ fix. Turn the Counterexample into a Pinned
-     Replay under [Model Trace → Pinned Replay](../tdd/properties.md#model-trace--pinned-replay).
-     Commit the fix Model and `<flow>.leads.md` with the fix. Done when
-     `compare` labels the failed Claim fixed and no Claim broken by the change,
-     the Pinned Replay fails before the fix and passes after it, and every
-     Lead has a Closure.
    - Hand off review by entry mode:
      - Delivery-internal: return the repair to `delivery-phase` for Focused
        Repair Validation; this phase opens no review pass.
@@ -110,28 +94,6 @@ description: >-
    - Fixed: report cause, patch, verification, and residual risk.
    - Blocked: report the concrete blocker and the missing artifact/access/action.
    - Human steering: return `human_steering_required` with the retained decision record.
-   - Inside AFK `delivery-phase`, both exits follow
-     [Inside AFK Delivery](#inside-afk-delivery).
-
-## Inside AFK Delivery
-
-Inside AFK `delivery-phase`, every pending question or human decision is an
-[Autonomous Decision](../delivery-phase/SKILL.md#afk); record each one in the
-Phase Result's `changed_facts`.
-
-- **Next action exceeds bounds:** take an out-of-bounds Autonomous Decision and
-  continue.
-- **Blocker other than access:** take an Autonomous Decision per delivery's
-  [failure continuity](../delivery-phase/references/failure-continuity.md):
-  another approach, debt capture or a narrower scope.
-- **`human_steering_required`:** return it only for missing access
-  (credentials, permissions or an unreachable provider), with the
-  missing-access record.
-- **`$debug-agent` (vendored; apply these instead of its user steps):** write
-  and run the reproduction yourself (`$verify-behavior` `reproduce` on the
-  Owned Stack, or a script); rerun it yourself to verify; read the log after
-  your own run and rerun on an empty log; report a logging server that fails
-  to start to the caller as the exact blocker. Ask the user nothing.
 
 ## Parallel Rules
 
@@ -154,4 +116,4 @@ Return a concise debugging report with:
 - **Root cause:** confirmed cause or why none is proven
 - **Changes:** bounded patch summary, or none if blocked/out of scope
 - **Verification:** commands/scenarios rerun and result
-- **Exit:** fixed, blocked, or `human_steering_required` (inside AFK `delivery-phase`: missing access only)
+- **Exit:** fixed, blocked, or `human_steering_required`

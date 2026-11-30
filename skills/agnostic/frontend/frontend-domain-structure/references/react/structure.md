@@ -35,6 +35,15 @@ orchestration shell: it reads route inputs, calls Feature and Entity entrypoints
 A slot is a `ReactNode` prop and a callback is a function prop, for example
 `<OrderList onSelect={setOrderId} detail={<OrderDetail orderId={orderId} />} />`.
 
+Choose UI mounting scope, service lifetime and data durability independently. Feature-specific
+providers mount only where used and reconnect to the selected data or service owner on remount.
+Simulated sources preserve the lifetime required by the contract without requiring a global feature
+provider. Navigation, reload and session changes can have different reset and persistence requirements.
+
+Required framework layouts remain thin Composition adapters. Page folders may expose their
+Composition page contract through `route.tsx` and a re-export-only index; templates own visual
+composition. A domain or public semantic subpath may expose `index.ts` or `index.tsx`.
+
 ## Component-Splitting Classifier
 
 Split by **responsibility and test seam**, not by line count or JSX size. Extract a child when it owns a

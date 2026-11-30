@@ -58,6 +58,10 @@ Composition holds the global root providers, the proxy, and routing. Its first l
 A Page Template gives the route layer everything that one page needs, so that the route file only
 connects it.
 
+Shell parts that features consume (a navigation registry, header slot, toast or assistant channel)
+are Modules; shell assembly is Composition. Product-aware sidebar content stays with the capability
+whose policy it presents.
+
 ## Features
 
 A Feature owns a coherent user-visible capability: its workflow, policy, state, providers,
@@ -94,6 +98,11 @@ the domain and take the Data Source that Composition selects as an input.
 Folders named `mock*` or `*prototype*` are errors; put fakes in `simulated/`. Put no production UI in a
 folder named "prototype".
 
+Other code in the owning domain also receives the selected source as an input. Imports between
+implementation files inside one source remain internal. Sources normalize transport DTOs into
+owner-defined contracts. Simulated sources satisfy the same contract and required lifetime as real
+sources. There is no separate top-level simulated layer or `integrations/simulated/` tier.
+
 ## Modules
 
 A Module carries no product terms: another product could use it unchanged. Examples are form
@@ -126,6 +135,10 @@ segments (`app/api/`, `app/(shop)/api/`, `routes/api/`). API handlers import onl
 
 Route files import code only from `composition/`. Style and asset imports, such as `./globals.css` or
 `../styles.css?url`, are not code imports.
+
+Keep credentials, privileged operations and authoritative access checks in trusted server execution.
+A folder name alone does not enforce the boundary between browser-safe and server-only entrypoints.
+Integration adapters bind external SDKs without reaching into local server internals.
 
 ## UI
 
@@ -177,6 +190,10 @@ Classify in this order:
 3. A detail with no independent invariant stays with its current owner.
 
 Prefer the narrowest honest owner. Move code to a broader owner only when that owner truly governs it.
+
+Longer data or service lifetime is separate from UI mounting scope; it does not by itself promote
+a feature into Modules or a global provider. Packages without a route layer still need architectural
+review even when the lint plugin does not check them.
 
 ## Domain-Worthiness Classifier
 
@@ -230,3 +247,7 @@ imports of a Server Contract, such as a database client, are also a review rule.
 | `no-prototype-folder` | A folder named `*prototype*` or `mock*` exists. |
 | `known-top-level` | A top-level folder under the layer root is not `app`, `routes`, `composition`, `features`, `entities`, `modules`, `integrations`, `ui` or `server`. |
 | `ui-placement` | An app-local `ui/` folder exists in a monorepo. |
+
+Check the installed plugin's actual rules before claiming enforcement: older releases may implement
+the previous model. Report missing coverage and check those boundaries manually until the local plugin
+or upstream release supports them.

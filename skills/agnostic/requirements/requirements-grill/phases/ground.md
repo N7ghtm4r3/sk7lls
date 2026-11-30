@@ -74,7 +74,7 @@ Do every applicable step; skip a step only when its condition is false.
       supplied; who acquires and releases resources. Apply the stack skill
       that applies (for Effect, `$effect-service-design`);
    3. inspect the primitive: through the stack skills and the project source
-      guide or `$opensrc`, read the exact module, symbol, and source version;
+      guide or `opensrc`, read the exact module, symbol, and source version;
       record its guarantees, limitations, and the remainder the application
       owns. Keep installed-version facts, proposed design, and unproved
       runtime behavior apart.
@@ -88,7 +88,7 @@ Do every applicable step; skip a step only when its condition is false.
    satisfies.
 
 Required calls: subagent fact finding for steps 8 and 9, the applicable stack
-skills and `$opensrc` for step 8, and `$domain-modeling` for step 6. Their
+skills and `opensrc` for step 8, and `$domain-modeling` for step 6. Their
 evidence is the anchors and fact records in the Technical Grounding table.
 
 ## Invariants
@@ -120,8 +120,7 @@ evidence is the anchors and fact records in the Technical Grounding table.
   gap cannot be read or names another topic; the record names it.
 - `human_steering_required`: a precision input requests work beyond the grill,
   such as implementation, a plan, or a code edit; the record names the
-  decision needed. Inside AFK `delivery-phase`, this exit never fires:
-  [Inside AFK Delivery](../SKILL.md#inside-afk-delivery).
+  decision needed.
 
 ## Durable Handoff
 
@@ -131,5 +130,4 @@ Write the `ground` entry under
 ## Stop Or Router Re-entry
 
 After a `complete` exit, re-enter [`router.md`](router.md). On a blocked or
-steering exit, stop; inside AFK `delivery-phase`, the steering exit never
-fires.
+steering exit, stop.

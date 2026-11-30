@@ -107,8 +107,8 @@ cannot evaluate is preserved verbatim under a comment. Put project rules, catego
 
 The `react-frontend-layers` asset applies in each Software Scope where the
 `react` Pack applies, that is, where the scope's own manifest declares `react`
-or `react-dom`. Its `frontend-layers` JS plugin loads from the Shared Plugin
-Copy (below) and checks only a package whose
+or `react-dom`. It installs the `frontend-layers` JS plugin at
+`<scope>/tools/oxlint/frontend-layers/index.mjs` and checks only a package whose
 layer root contains `app/` or `routes/`. Every violation is an error, with no
 baseline. To turn a rule off, set `frontend-layers/<rule>` to `off` in
 `oxlint.local.ts`. In a Software Scope other than the repository root, the
@@ -119,17 +119,9 @@ model, read `$frontend-domain-structure` `references/structure.md`; after a
 Baseline that changes the model, its `references/migration.md` maps old paths
 to new ones.
 
-Copied JS plugins (`anti-slop`, `frontend-layers`) live once per repository,
-in the Shared Plugin Copy at `.agents/lint/oxlint/<plugin>/`. Each Software
-Scope's Built `oxlint.config.ts` loads a plugin through the relative path from
-the scope (`../../.agents/lint/oxlint/anti-slop/index.mjs` for `apps/web`). Do
-not copy a plugin into a scope. A repository updated from a Baseline before CLI
-6.16.0 loses its `<scope>/tools/oxlint/` copies at the next `hi update`; an
-edited copy is reported, and `hi update --yes` removes it.
-
 A consumer formatter rewrites copied plugins and Built `oxlint.config.ts`
 files, and `hi update` then reports them as local edits. `hi update` therefore
-merges `.agents/lint/oxlint/**` and `**/oxlint.config.ts` into the
+merges `**/tools/oxlint/**` and `**/oxlint.config.ts` into the
 `ignorePatterns` of an existing `.oxfmtrc.json`. A repository without
 `.oxfmtrc.json` (Prettier, Biome, or no formatter config) gets a report row
 that names each pattern to add to its own formatter ignore; `hi update`
@@ -164,100 +156,34 @@ of a scope still needs coverage. Shared settings, policy, routing, and
 toolchain inputs trigger their dependent owners even outside owned source.
 Existing Python tooling keeps its own routing while honoring shared exclusions.
 
-## Prepare step: lint.prepare
+## Run Effect rules on tsrs
 
-Type-aware rules read generated types, such as Next.js route types from
-`next typegen`. On a fresh checkout those files are absent, and the rules
-report false findings. `hi update` owns the `lint` package scripts and the
-Commit Gate calls the runner directly, so a script prefix never reaches every
-run. Put the generator in settings `lint.prepare`, a list of shell commands
-(CLI 6.17.0 or later):
+To keep the `effect-tsgo-recommended` Oxlint rules but run them on tsrs instead
+of `oxlint-tsgolint`, set settings `lint.typeAwareBackend` to `"tsrs"` (default
+`"tsgolint"`) and run `hi update`:
 
 ```json
-{ "lint": { "prepare": ["turbo run typegen"] } }
+{ "lint": { "typeAwareBackend": "tsrs" } }
 ```
 
-`managed-lint-runner.mjs` runs each command once, in order, from the
-repository root, before Oxlint, and only when the run has files to lint. A
-command that fails ends the run as an operational failure that names the
-command. `bun run lint`, the Commit Gate and the lint step of `hi update` run
-the step; the edit hook skips it to stay inside its per-edit timeout.
-
-## Type-aware backend: tsrs
-
-Type-aware Oxlint rules run on tsrs, the Rust port of TypeScript, by default
-(CLI 6.13.0 or later). Each Lint Route of a scope that selects
-`effect-tsgo-recommended` carries `tool.typeAwareBackend: "tsrs"`, and the
-runner starts `effect-tsgo --tsrs-lint oxlint ...`; other scopes keep their
-route. The asset requires the `tsrs` devDependency, not `oxlint-tsgolint`, and
-the scope's `@effect/tsgo` must be 0.67.0 or later. A missing or older
-`@effect/tsgo` is a tool failure whose message names the fix. `hi update` never
-raises a declared version, so an adopting project raises `@effect/tsgo`,
-`oxlint` and `@oxlint/plugins` together to versions from the `@effect/tsgo`
-README "Supported Package Versions" table.
-
-To run them on tsgolint instead, set settings `lint.typeAwareBackend` to
-`"tsgolint"`, keep `oxlint-tsgolint` as a project-owned devDependency in each
-such scope, and run `hi update`:
-
-```json
-{ "lint": { "typeAwareBackend": "tsgolint" } }
-```
-
-Complete this when the routes in `selection.json` carry
-`typeAwareBackend: "tsrs"`, managed lint on one of those scopes reports
-`passed` or `findings`, not `failed`, and a probe file with a floating Promise
-reports `typescript(no-floating-promises)`.
-
-## Effect Language Service plugin
-
-Each scope that gets the `effect-tsgo-recommended` devDependencies carries the
-Effect Language Service plugin in its own `tsconfig.json` (CLI 6.14.0 or
-later). `hi update` adds this entry to `compilerOptions.plugins` unless an
-entry with that `name` is already in effect, its own or an `extends` base's:
-
-```json
-{ "name": "@effect/language-service", "ignoreEffectWarningsInTscExitCode": true }
-```
-
-It keeps other entries such as `{ "name": "next" }`, comments, and an existing
-entry's options; it never creates a tsconfig. A tsconfig it cannot edit
-(absent, symlinked, unparsable, or with an `extends` it cannot resolve) is a
-`merge-reported` row: add the entry from the detail to the tsconfig that
-scope's `check-types` uses. `hi diff` reports a missing entry as `missing`, and
-`hi check --json` as `tsconfigPluginFindings`.
-
-Type-check without `tsc` or tsgo. Each Effect scope's `check-types` is
-`effect-tsgo tsrs --noEmit -p tsconfig.json`: `bun check` ignores tsconfig
-`plugins` and reports no Effect diagnostic. Other scopes use `bun check
---no-script -p tsconfig.json` (Bun 1.4.4 or later; `--no-script` stops it
-running a `check` script instead). CI runs the same `lint` and `check-types`
-scripts.
-
-Both gates report the same Effect rules. Managed lint (`maxWarnings: 0`) fails
-on Effect warnings and errors; the type check prints every Effect diagnostic and
-fails on type errors and Effect errors. Suppress an Effect rule in both gates
-with `// @effect-diagnostics-next-line <rule>:off -- Effect edge: <reason>` (or
-a file-level `@effect-diagnostics`); an `oxlint-disable` comment silences only
-managed lint, so the type check still fails.
-
-The editor needs the same entry and no `@effect/language-service` package:
-`@effect/tsgo` reads the entry by name. Run `effect-tsgo tsc --lsp --stdio` as
-the editor's TypeScript server, or `effect-tsgo patch` where `typescript` 7 or
-`@typescript/native` is installed.
-
-Complete this when each Effect scope's tsconfig has the entry in effect
-(`hi diff` shows its tsconfig `current`), its `check-types` runs
-`effect-tsgo tsrs --noEmit -p tsconfig.json`, and a probe file with a floating
-Effect fails that type check with `TS377001`.
+Each Lint Route of a scope that selects `effect-tsgo-recommended` then carries
+`tool.typeAwareBackend: "tsrs"`, and the runner starts
+`effect-tsgo --tsrs-lint oxlint ...`; other scopes keep their route. It needs
+CLI 6.10.0 or later and the scope's `@effect/tsgo` 0.67.0 or later. A missing or
+older `@effect/tsgo` is a tool failure whose message names the fix. Upstream
+marks `--tsrs-lint` experimental; to return to tsgolint, remove the key and run
+`hi update`. Complete this when those routes in `selection.json` carry
+`typeAwareBackend: "tsrs"` and managed lint on one of those scopes reports
+`passed` or `findings`, not `failed`.
 
 ## Decline a Lint Asset
 
 When a project owns a capability that a Pack's lint asset would also install,
 decline that one asset instead of removing the Pack or reverting update output.
-For example, a project that runs its own Effect diagnostics declines
-`effect-tsgo-recommended`; to keep those rules on tsrs instead, follow
-[Type-aware backend: tsrs](#type-aware-backend-tsrs). List its id in settings
+For example, a type check that already reports Effect diagnostics
+(`effect-tsgo tsrs --noEmit`) makes the `effect-tsgo-recommended` Oxlint rules
+a second copy; to keep those rules on tsrs instead, follow
+[Run Effect rules on tsrs](#run-effect-rules-on-tsrs). List its id in settings
 `lint.disabledAssets`; the ids are the `lint-<id>` Registry Items named in
 `.devpunks/installed.json` and `selection.json`:
 
@@ -266,8 +192,7 @@ For example, a project that runs its own Effect diagnostics declines
 ```
 
 `hi update` then installs nothing of that asset: no oxlint config extension,
-rules, plugin files, tsconfig plugin entry, or required devDependency. It
-leaves tsconfigs untouched, keeps an entry an earlier update wrote, and reports the
+rules, plugin files, or required devDependency. It reports the
 asset's previously installed paths as stale and keeps the project's own scripts
 and dependencies. An id the Baseline no longer provides is ignored, and
 `hi diff` reports it as information. Complete this when `selection.json` no
