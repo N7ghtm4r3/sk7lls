@@ -37,6 +37,11 @@ wiki pages, or other durable artifacts.
    - the scoped conversations, their transcripts and transcript search, and
      the related conversations that searches surface, including those
      sharing a folder or series with them;
+   - their attachments: shared-screen screenshots and photos, viewed at full
+     size when a question depends on what was shown, since their text
+     descriptions are lossy;
+   - a scoped recording: its moment ledger and frames, plus a fresh frame or
+     transcript window at any timestamp a question points to;
    - the natural-language query tool, as below;
    - for claims about current behavior, usage, or state, the system's own
      records: code, documentation, issue tracker, backlog, and read-only API
@@ -58,8 +63,8 @@ wiki pages, or other durable artifacts.
    edits. When tooling exposes only an answer without its underlying passage,
    retain that answer's attribution and mark the supporting passage unverified.
 4. **Reconcile and expand.** Attach findings to the questions they answer,
-   with their anchors, source type, and confidence: stated, inferred, or
-   unresolved. Preserve conflicting accounts and
+   with their anchors, source type, and confidence: stated, shown (on screen
+   only), inferred, or unresolved. Preserve conflicting accounts and
    distinguish a later explicit revision from a merely later mention.
    Recompute the frontier, including follow-ups exposed by the answers.
    Mark a gap unresolved when relevant available sources are exhausted,

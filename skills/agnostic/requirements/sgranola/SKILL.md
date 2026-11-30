@@ -1,6 +1,6 @@
 ---
 name: sgranola
-description: Read Granola material and grill its sources internally to develop an idea. Use sgranola go deep to check whether a detail was discussed, represented faithfully, or supported by the current task's sources; return findings in chat.
+description: Read Granola material and meeting recordings and grill their sources internally to develop an idea. Use sgranola go deep to check whether a detail was discussed, represented faithfully, or supported by the current task's sources; return findings in chat.
 ---
 
 # Sgranola
@@ -8,7 +8,8 @@ description: Read Granola material and grill its sources internally to develop a
 Read the relevant sources and deepen the evidence through an internal source
 inquiry. Default delivery develops an idea through a brainstorm; Go Deep
 answers a contextual question or checks a claim. The user chooses what follows.
-Keep the whole run in chat; the skill produces no durable artifacts.
+Keep the whole run in chat; the skill produces no durable artifacts. A
+recording's working frames are temporary scratch, removed at the end of the run.
 
 ## Entry
 
@@ -26,6 +27,11 @@ Identify the supplied material and any sources selected by Go Deep, and the
 topic they concern. Use the host's available Granola or document tools to
 read their contents, including transcripts when available. Discover actual
 capabilities from the environment rather than assuming tool names or APIs.
+
+When a meeting recording is in scope, or the user asks to go through it frame
+by frame, follow [Recording](references/recording.md) as part of Read. It turns
+the recording into a moment ledger: on-screen evidence paired with the
+transcript, anchored as `recording@mm:ss`.
 
 Reconstruct the problem, operators, examples, constraints, proposals,
 alternatives, explicit decisions, and unresolved points. Keep source anchors
@@ -56,6 +62,8 @@ subagent's only context. It contains:
 - the topic and supplied source scope, with links, identifiers, and pasted
   or attached material reproduced verbatim;
 - the reconstructed context and its evidence anchors;
+- when a recording is in scope, its moment ledger and the scratch path of its
+  kept frames;
 - each ambiguity, contradiction, missing fact, or summary-derived claim
   already noticed that could change the answer or proposal, and why it
   matters; the inquiry's design tree finds the rest.
