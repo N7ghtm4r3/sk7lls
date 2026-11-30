@@ -9,7 +9,8 @@ Read the relevant sources and deepen the evidence through an internal source
 inquiry. Default delivery develops an idea through a brainstorm; Go Deep
 answers a contextual question or checks a claim. The user chooses what follows.
 Keep the whole run in chat; the skill produces no durable artifacts. A
-recording's working frames are temporary scratch, removed at the end of the run.
+recording's working frames are temporary scratch, removed at the end of the
+run except the salient frames Recording keeps.
 
 ## Entry
 
@@ -31,7 +32,8 @@ capabilities from the environment rather than assuming tool names or APIs.
 When a meeting recording is in scope, or the user asks to go through it frame
 by frame, follow [Recording](references/recording.md) as part of Read. It turns
 the recording into a moment ledger: on-screen evidence paired with the
-transcript, anchored as `recording@mm:ss`.
+transcript, anchored as `recording@mm:ss`. Frame by frame makes that pass
+exhaustive: Read is complete only when its look log reads seen = extracted.
 
 Reconstruct the problem, operators, examples, constraints, proposals,
 alternatives, explicit decisions, and unresolved points. Keep source anchors
@@ -62,8 +64,8 @@ subagent's only context. It contains:
 - the topic and supplied source scope, with links, identifiers, and pasted
   or attached material reproduced verbatim;
 - the reconstructed context and its evidence anchors;
-- when a recording is in scope, its moment ledger and the scratch path of its
-  kept frames;
+- when a recording is in scope, its moment ledger, look log count, and the
+  scratch path of its kept frames;
 - each ambiguity, contradiction, missing fact, or summary-derived claim
   already noticed that could change the answer or proposal, and why it
   matters; the inquiry's design tree finds the rest.
@@ -77,8 +79,9 @@ Merge the returned findings, source limitations, contradictions, and remaining
 unknowns into the context. If query tools are unavailable or still fail
 after the inquiry's retry, use readable attachments and carry the unsearched
 gaps forward explicitly; a failed query is a reported limitation, never a
-checked source. The context is ready when the accepted coverage ledger has
-no open row. A new product decision remains open for the user's discussion.
+checked source. The context is ready when the accepted coverage ledger,
+including a recording's segment rows, has no open row. A new product
+decision remains open for the user's discussion.
 
 ## Propose
 
