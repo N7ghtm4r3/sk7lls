@@ -16,6 +16,7 @@ Resource names and type tokens derive from the project name in `Pulumi.yaml` (`p
 Adapt to the application:
 
 - `components/backend/service.ts`: container port `3873`, health path `/api/healthy`, env names `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `APP_DATA_BUCKET_NAME`.
+- The backend image: add the regional RDS CA bundle and `NODE_EXTRA_CA_CERTS`, as in [database-security.md](../../references/database-security.md#put-the-ca-bundle-in-the-image). The container sets `PGSSLMODE=verify-full`, which libpq and node-postgres read. A driver or ORM that ignores `PGSSLMODE` needs `sslmode=verify-full` in its connection URL. Without the bundle, the first connection fails because the client does not trust the RDS CA.
 - `index.ts`: the `environment` and `secrets` maps passed to the backend.
 - `Pulumi.staging.yaml`: replace every `[placeholder]`. `pulumi stack init` writes `secretsprovider` and `encryptedkey`.
 

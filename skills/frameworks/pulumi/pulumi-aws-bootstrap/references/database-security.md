@@ -24,13 +24,21 @@ scram_verifier() {
   printf 'SCRAM-SHA-256$4096:%s$%s:%s' "$salt" "$stored" "$server"
 }
 
-export DB_ROLE="$role" DB_VERIFIER="$(scram_verifier "$password")"
+verifier=$(scram_verifier "$password")
+# Base64 lengths: 16-byte salt = 24 chars, 32-byte keys = 44 chars.
+printf '%s' "$verifier" |
+  grep -Eqx 'SCRAM-SHA-256\$4096:[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=' ||
+  { echo "scram_verifier: malformed verifier" >&2; exit 1; }
+export DB_ROLE="$role" DB_VERIFIER="$verifier"
 psql -X -q -v ON_ERROR_STOP=1 -d postgres <<'SQL'
 \getenv role DB_ROLE
 \getenv verifier DB_VERIFIER
 SELECT format('ALTER ROLE %I WITH LOGIN PASSWORD %L', :'role', :'verifier') \gexec
 SQL
 ```
+
+- **Check the format before `ALTER ROLE`:** a failed `openssl` inside `$(…)` does not stop the script, and PostgreSQL stores any string that is not a valid verifier as a new plaintext password. Without the check, the task exits 0 and the application cannot log in.
+- **Password in the process arguments:** `openssl kdf` takes the password only as an argument (`pass:`), so other processes on the same host can read it while the command runs. Accept this in a task with its own process namespace, such as a Fargate task. On a shared host, use psql `\password`.
 
 Name the variable after its content (`DB_VERIFIER`), so no reader takes it for the password. Verify once against a local PostgreSQL with `log_statement=all`: the role logs in with the real password, a wrong password is refused, and the log never contains the plaintext.
 
@@ -54,6 +62,7 @@ ENV PGSSLROOTCERT=/usr/local/share/rds-ca.pem
 ```
 
 - **Regional bundle, not `global-bundle.pem`:** the global bundle changes each time AWS adds a region, so its pinned checksum would break the build. A regional bundle changes only when AWS rotates the CAs of that region. Then the build fails at the checksum line: download the bundle, check its certificates, and update the checksum in every Dockerfile that pins it.
+- **Docker Engine 25 or later:** older engines reject `ADD --checksum`. Write this requirement in the runbook for each operator who builds the image locally.
 - **Target an existing folder:** `ADD --chmod` also sets the mode of each folder it creates, so `0644` makes a new folder unreadable. `/etc/ssl` does not exist in the Node images; `/usr/local/share` exists in the Node and `postgres` images.
 - **Check in the image:** run Node with the bundle once and confirm that it starts and loads the extra certificates.
 

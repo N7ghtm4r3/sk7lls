@@ -322,6 +322,8 @@ export class BackendService extends pulumi.ComponentResource {
               { name: "DB_HOST", value: db.host },
               { name: "DB_PORT", value: String(db.port) },
               { name: "DB_NAME", value: db.name },
+              // Read by libpq and node-postgres; the image adds the regional RDS CA bundle.
+              { name: "PGSSLMODE", value: "verify-full" },
               { name: "APP_DATA_BUCKET_NAME", value: appDataBucket },
               ...Object.entries(env).map(([name, value]) => ({ name, value })),
             ],

@@ -15,9 +15,15 @@ Provider URL: https://token.actions.githubusercontent.com
 Audience: sts.amazonaws.com
 ```
 
-Use current AWS and GitHub documentation for provider creation details; do not copy a stale TLS thumbprint without verification.
+Create it once per account. Without `--thumbprint-list`, IAM gets the thumbprint itself, so no stale thumbprint gets copied:
 
-Create a dedicated IAM role with `sts:AssumeRoleWithWebIdentity`. Its trust policy must constrain both:
+```bash
+aws iam create-open-id-connect-provider \
+  --url https://token.actions.githubusercontent.com \
+  --client-id-list sts.amazonaws.com
+```
+
+Create a dedicated IAM role with `sts:AssumeRoleWithWebIdentity`, one per environment, such as `[project]-github-actions-staging` and `[project]-github-actions-prod`. Its trust policy (principal `arn:aws:iam::[aws-account-id]:oidc-provider/token.actions.githubusercontent.com`) must constrain both:
 
 ```json
 {
@@ -32,11 +38,16 @@ Create a dedicated IAM role with `sts:AssumeRoleWithWebIdentity`. Its trust poli
 
 Use separate roles or explicit allowed refs for staging and production. Avoid unrestricted repository or organization wildcards.
 
+```bash
+aws iam create-role --role-name [role-name] \
+  --assume-role-policy-document file://trust-policy.json
+```
+
 ## Permissions
 
 Derive permissions from resources actually managed by the stack and jobs, such as ECR, ECS, S3, CloudFront, Route53, ACM, IAM, EC2/VPC, KMS, CloudWatch Logs, and the Pulumi state bucket.
 
-Prefer least privilege. If broad bootstrap permissions are proposed, mark them temporary, obtain approval, and leave a concrete tightening step; do not silently attach `AdministratorAccess`.
+Prefer least privilege. If broad bootstrap permissions are proposed, mark them temporary, obtain approval, and leave a concrete tightening step; do not silently attach `AdministratorAccess`. `AdministratorAccess` also cancels the permissions boundary below, because the role can then create any role and remove any boundary. Use it only for a first `pulumi up` that an operator watches, and replace it before the pipeline runs unattended.
 
 Grant the pipeline role only what every run needs. Bootstrap permissions, such as state-bucket configuration, stay with the operator.
 
@@ -47,6 +58,19 @@ When the stack creates IAM roles, condition the pipeline role's `iam:CreateRole`
 Prefer GitHub Environments when production approvals, environment-scoped secrets, or separate deployment history matter. Use stable names such as `AWS_ROLE_ARN` and `BACKEND_DNS` per environment.
 
 Use repository variables with suffixes such as `AWS_ROLE_ARN_STAGING` and `AWS_ROLE_ARN_PROD` when environment protections are unnecessary. Store only genuinely sensitive third-party values as GitHub Secrets. Do not store long-lived AWS keys when OIDC is available.
+
+A setup job resolves `env_name` (`staging`, `prod`) and `env_suffix` (`STAGING`, `PROD`) from the branch. Later jobs select the values:
+
+```yaml
+# GitHub Environments: same variable name, value from the environment
+environment: ${{ needs.setup.outputs.env_name }}
+role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
+# Suffixed repository variables
+role-to-assume: ${{ vars[format('AWS_ROLE_ARN_{0}', needs.setup.outputs.env_suffix)] }}
+```
+
+Set them with the GitHub CLI: `gh variable set AWS_ROLE_ARN_STAGING --body "[role-arn]"` (add `--env staging` for an environment variable), and `gh secret set [SECRET_NAME]`, which reads the value from a prompt.
 
 ## Workflow shape
 
