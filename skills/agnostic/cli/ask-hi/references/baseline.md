@@ -68,7 +68,7 @@ To change a Copied or Built file, change its source: settings, an Authored input
 | debug | default | - | debugging-phase, bug-discovery-phase, bug-resolution-phase, debug-agent |
 | docs | default | - | docs-ingest-phase, docs-onboarding, writing-fragments, writing-beats, writing-shape, writing-for-agents, write-graph-based-skills, rule-authoring |
 | misc | default | - | show-me, wait-what, ask-hi, retro |
-| planning | default | - | business-finder, finder-phase, functional-finder, wayfinder, prototype-phase, delivery-phase, goalify, grilling, handoff, create-architecture, create-spec, create-plan, implement-spec, repo-asset-management, resolve-debt-phase, review-phase |
+| planning | default | - | business-finder, finder-phase, functional-finder, wayfinder, prototype-phase, delivery-phase, orchestrator-phase, goalify, grilling, handoff, create-architecture, create-spec, create-plan, implement-spec, opensrc, repo-asset-management, resolve-debt-phase, review-phase |
 | quality | default | - | tdd, make-tsuite, codebase-design, simplify; lint vitest-core |
 | research | default | - | parallel-research, prototype, improve-codebase-architecture |
 | requirements | default | - | requirements-phase, requirements-grill, brainstorm, flow-lenses, domain-modeling, repo-asset-management, write-backlog |
@@ -102,7 +102,7 @@ Source guides (`opensrc/<lib>.md`) ride with their Pack; `opensrc/README.md` ind
 - **Install path**: every skill file is Copied to `.agents/skills/<id>/`. Read skills there, whatever the harness.
 - **Harness reach**: `.claude/skills -> ../.agents/skills` is the only skill symlink. Codex, Cursor and OpenCode read `.agents/skills` natively. Codex subagents also list skills as `[[skills.config]] path = "../../.agents/skills/<id>"`.
 - **Invocation flags**: shipped inside each skill and Copied verbatim; the CLI never reads them. Claude reads SKILL.md front matter `disable-model-invocation: true`; Codex reads `agents/openai.yaml` `policy.allow_implicit_invocation: false`. The two lists differ per skill (for example `verify-behavior` is explicit-only on Codex alone), so check each file. See ask-hi Vocabulary for Explicit-only and Model-invoked.
-- **Changes**: reusable skill text changes upstream in the shared skills repository and arrives with a new Baseline. Project-specific knowledge belongs in a Project Skill or project guidance.
+- **Changes**: reusable skill text changes upstream in Harness Intelligence (`apps/cli/skills/`, mirrored read-only to `wearedevpunks/skills`) and arrives with a new Baseline. Project-specific knowledge belongs in a Project Skill or project guidance.
 
 **Source:** `.agents/skills/<id>/SKILL.md`; `.agents/skills/<id>/agents/openai.yaml`
 

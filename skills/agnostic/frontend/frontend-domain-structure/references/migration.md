@@ -45,10 +45,3 @@ public entry.
 
 The migration of a scope is complete when the `frontend-layers` lint rules report no error in it and
 its focused tests, type check and build pass with unchanged test assertions.
-
-## Fork model migration
-
-For checkouts using the earlier fork vocabulary, move `kernel/<entity>/` to
-`entities/<entity>/` and domain-owned `api/` sources to `remote/`. Preserve entity invariants,
-ports, providers, views, selected-source injection and lifetime requirements through these moves.
-Keep server readers in the explicit `remote/server.ts` entrypoint.
