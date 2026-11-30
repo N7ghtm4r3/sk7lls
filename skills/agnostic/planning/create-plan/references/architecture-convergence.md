@@ -37,8 +37,8 @@ platform/composition, integration, persistence, model, and public-boundary owner
 For frontend scope, invoke `$frontend-domain-structure` and read its agnostic reference. Place each changed
 responsibility in its fixed layer model (`app/` or `routes/` → `composition/` → `features/` → `entities/` →
 `modules/` → `integrations/` → `ui/`), then apply its invariant-owner, domain-worthiness, public-entrypoint,
-Data Source, one-way, and acyclic dependency rules. For React scope, also read its React addendum: place
-global provider assembly, shells and page templates in `composition/`, feature and entity providers into their
+Data Source, one-way, and acyclic dependency rules. For React scope, also read its React addendum: classify
+global providers, shells and page templates into `composition/`, feature and entity providers into their
 owners, and classify components, hooks, and behavior-test seams.
 
 For mixed scope, apply both theories at their respective boundaries. Preserve repository vocabulary and
