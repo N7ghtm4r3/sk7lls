@@ -1,6 +1,6 @@
 ---
 name: ci-hybrid-app-structure
-description: Plan, review or integrate the hybrid structure of an app that runs standalone and, when configured, connects to Collective Intelligence (CI) through the external-apps SDK. Use when starting such an app, checking an existing one against that structure, or adding CI integration to a standalone app.
+description: Plan, review or integrate the hybrid structure of a CI solution turborepo app that runs standalone and, when configured, connects to Collective Intelligence (CI) through the external-apps SDK. Use when starting such an app, checking an existing one against that structure, or adding CI integration to a standalone app.
 ---
 
 # CI Hybrid App Structure
@@ -10,10 +10,12 @@ configuration present, it also signs users in through CI and exposes its actions
 to CI agents as gateway tools. This skill owns only the hybrid contract below.
 Placement rules stay with their owners:
 
+- repository, packages, domains and parts: `$ci-solution-structure`;
 - backend layers: `$backend-domain-structure`, plus the stack skill in use
-  (for example `$effect-backend-structure` or `$nestjs-best-practices`);
+  (for example `$effect-backend-structure` or `$nestjs-best-practices`), inside
+  each `server` part and the server app;
 - frontend layers, pages and authentication: `$frontend-domain-structure` and
-  `$web-frontend-architect`;
+  `$web-frontend-architect`, inside each `client` part and the web app;
 - finding severity and new heuristics: `$cto-heuristics`.
 
 The contract fixes boundaries, not a stack. Name the stack the repository already
@@ -27,29 +29,37 @@ plan; that confirmation authorizes exactly the changes in the confirmed plan.
 
 ### Repository
 
-- `apps/backend` and `apps/frontend`. A shared package earns its place only with a
-  second real consumer; the frontend generates its API client from the backend
-  OpenAPI document.
+- One CI solution turborepo, placed by `$ci-solution-structure`: product code in
+  domain parts under `packages/features/<domain>/` or
+  `packages/products/<product>/<domain>/`, machinery in `packages/modules/`, and
+  two composition apps: a server app (server root) and a web app (routes and
+  shells).
+- The HTTP contract lives in each domain's `model` part; the web app calls it
+  through the typed client. An OpenAPI document generated from the server app
+  serves external consumers only.
 - One backend entrypoint with process roles (`all | api | worker | migrate`).
   Background work runs in `worker`: SDK gateway operations execute synchronously.
 
 ### Backend
 
-| Owner | Holds |
+| Place | Holds |
 | --- | --- |
-| `features/<domain>/` | product behavior; CI-neutral |
-| `features/tools/` | tool catalog: id, description, input/output schema, effects, idempotency, and the feature action each entry calls |
-| `platform/auth/` | sign-in mode chosen by configuration: CI federation or local sign-in; both resolve to one app member model; first admin through a setup route guarded by a configured token |
-| `platform/collective-intelligence/` | optional CI module: turns the tool catalog into SDK gateway operations and mounts the gateway routes |
-| `integrations/collective-intelligence/` | gateway state: connection grants, replay |
-| `database/` | schema, migrations, and every SQL query inside repositories |
-| composition root | selects implementations from configuration: sign-in mode, CI on or off, external providers |
+| domain `model` part | contract, schemas, pure rules; CI-neutral |
+| domain `server` part | product behavior (CI-neutral), handlers, and the domain's tables and repositories with every SQL query |
+| tools feature domain | tool catalog in its `server` part: id, description, input/output schema, effects, idempotency, and the feature action each entry calls through that domain's `model` |
+| members feature domain | the one app member model both sign-in modes resolve to |
+| `packages/modules/` auth package | sign-in mode chosen by configuration: CI federation or local sign-in; first admin through a setup route guarded by a configured token |
+| `packages/modules/` CI gateway package | optional CI module: turns the tool catalog into SDK gateway operations; gateway state (connection grants, replay) |
+| `packages/modules/` database package | connection and migration runner, no business terms |
+| server app | composition root: process roles, mounts the gateway when CI is on, selects sign-in mode and external providers from configuration, holds the migrations |
 
 ### Frontend
 
-Canonical `$frontend-domain-structure` layers. One shell per audience under
+Canonical `$frontend-domain-structure` layers in the web app and in each domain
+`client` part. One shell per audience under the app's
 `composition/routing/shells/`. The access feature adapts sign-in to the
-configured mode; the CI client SDK binding lives in `integrations/`.
+configured mode; the CI client SDK binding lives in the web app's
+`integrations/`.
 
 ### Mode matrix
 
@@ -65,9 +75,9 @@ configured mode; the CI client SDK binding lives in `integrations/`.
 
 Each invariant names its check.
 
-1. Only `platform/auth/`, `platform/collective-intelligence/` and
-   `integrations/collective-intelligence/` import the CI server SDK. Check: import
-   lint or search.
+1. Only the auth and CI gateway packages under `packages/modules/` and the server
+   app's composition import the CI server SDK; no domain part imports it. Check:
+   `turbo boundaries`, import lint or search.
 2. The app boots and passes its suite with no CI configuration. Check: CI-less
    test run.
 3. Each gateway operation comes from exactly one catalog entry, and each entry
@@ -92,7 +102,8 @@ lockfile, and record that version.
 ### plan <app or scope>
 
 Apply `$readonly`. Read the accepted decisions (grill log, spec, architecture).
-Fit the backend through its layer skills and the frontend through
+Place packages and parts through `$ci-solution-structure`, fit each `server`
+part and the server app through their layer skills, and the frontend through
 `$web-frontend-architect`. Return the tree, the filled mode matrix, one traced
 flow per mode (standalone member → action; CI agent tool → action), and the open
 decisions. Complete when every contract owner has concrete content in the tree
@@ -102,7 +113,8 @@ and every invariant has a planned check.
 
 Apply `$readonly`. Mark each invariant and each contract owner *holds*,
 *violated* or *unknown*, with `path:line` evidence. Verify each check by
-inspection: imports, tests present, declarations, schema. Run a command only
+inspection: imports, tests present, declarations, schema; run `turbo boundaries`
+and the Layout Guard when they are non-mutating. Run a command only
 when it is known to be non-mutating; otherwise mark the verdict *unknown* and
 name the run that would settle it. Rank violations on the `$cto-heuristics`
 P0–P3 scale; when a violation reveals a principle the catalog lacks, propose it
