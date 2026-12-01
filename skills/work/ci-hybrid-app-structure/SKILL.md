@@ -13,9 +13,9 @@ Placement rules stay with their owners:
 - repository, packages, domains and parts: `$ci-solution-structure`;
 - backend layers: `$backend-domain-structure`, plus the stack skill in use
   (for example `$effect-backend-structure` or `$nestjs-best-practices`), inside
-  each `server` part and the server app;
+  each `server` part and the backend app;
 - frontend layers, pages and authentication: `$frontend-domain-structure` and
-  `$web-frontend-architect`, inside each `client` part and the web app;
+  `$web-frontend-architect`, inside each `client` part and the frontend app;
 - finding severity and new heuristics: `$cto-heuristics`.
 
 The contract fixes boundaries, not a stack. Name the stack the repository already
@@ -32,11 +32,13 @@ plan; that confirmation authorizes exactly the changes in the confirmed plan.
 - One CI solution turborepo, placed by `$ci-solution-structure`: product code in
   domain parts under `packages/features/<domain>/` or
   `packages/products/<product>/<domain>/`, machinery in `packages/modules/`, and
-  two composition apps: a server app (server root) and a web app (routes and
-  shells).
-- The HTTP contract lives in each domain's `model` part; the web app calls it
-  through the typed client. An OpenAPI document generated from the server app
-  serves external consumers only.
+  two composition apps: a backend app (server root) and a frontend app (routes
+  and shells). Take their folder and package names from the project's accepted
+  decisions; with none, use `apps/backend` and `apps/frontend`. A precedent
+  repository's names are not a default.
+- The HTTP contract lives in each domain's `model` part; the frontend app calls
+  it through the typed client. An OpenAPI document generated from the backend
+  app serves external consumers only.
 - One backend entrypoint with process roles (`all | api | worker | migrate`).
   Background work runs in `worker`: SDK gateway operations execute synchronously.
 
@@ -51,14 +53,14 @@ plan; that confirmation authorizes exactly the changes in the confirmed plan.
 | `packages/modules/` auth package | sign-in mode chosen by configuration: CI federation or local sign-in; first admin through a setup route guarded by a configured token |
 | `packages/modules/` CI gateway package | optional CI module: turns the tool catalog into SDK gateway operations; gateway state (connection grants, replay) |
 | `packages/modules/` database package | connection and migration runner, no business terms |
-| server app | composition root: process roles, mounts the gateway when CI is on, selects sign-in mode and external providers from configuration, holds the migrations |
+| backend app | composition root: process roles, mounts the gateway when CI is on, selects sign-in mode and external providers from configuration, holds the migrations |
 
 ### Frontend
 
-Canonical `$frontend-domain-structure` layers in the web app and in each domain
-`client` part. One shell per audience under the app's
+Canonical `$frontend-domain-structure` layers in the frontend app and in each
+domain `client` part. One shell per audience under the app's
 `composition/routing/shells/`. The access feature adapts sign-in to the
-configured mode; the CI client SDK binding lives in the web app's
+configured mode; the CI client SDK binding lives in the frontend app's
 `integrations/`.
 
 ### Mode matrix
@@ -103,7 +105,7 @@ lockfile, and record that version.
 
 Apply `$readonly`. Read the accepted decisions (grill log, spec, architecture).
 Place packages and parts through `$ci-solution-structure`, fit each `server`
-part and the server app through their layer skills, and the frontend through
+part and the backend app through their layer skills, and the frontend through
 `$web-frontend-architect`. Return the tree, the filled mode matrix, one traced
 flow per mode (standalone member → action; CI agent tool → action), and the open
 decisions. Complete when every contract owner has concrete content in the tree
