@@ -1,0 +1,4 @@
+interface:
+  display_name: "CI Hybrid App Dev Assistant"
+  short_description: "Plan, review or integrate a standalone app that can connect to Collective Intelligence"
+  default_prompt: "Use $ci-hybrid-app-dev-assistant review on this repository and rank every violated invariant with evidence."

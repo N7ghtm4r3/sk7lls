@@ -18,21 +18,25 @@ placement, follow `frontend-domain-structure`: simulations belong in their owner
 
 ## Actors and runtime
 
-- Declare asynchronous actors in `setup({ actors })`. With the CI React Effect bridge already
-  installed, use its `fromEffect(program)` adapter and pass the runtime through actor input.
-  React views obtain that runtime through `useEffectRuntime()` under `EffectRuntimeProvider`.
-  With a different bridge, follow its existing equivalent; do not install this SDK for mocking alone.
+- Declare asynchronous actors in `setup({ actors })`. The bridge is the published package
+  `@collective-intelligence/effect-xstate` (peers `effect` 4, `xstate` 5, optional `react`; no CI
+  code): use `fromEffect(program)` from its `./actors` export and pass the runtime through actor
+  input. React views obtain that runtime through `useEffectRuntime()` under `EffectRuntimeProvider`
+  from its `./react` export. Depend on it directly and keep no local copy of its logic. The CI
+  client SDK React re-exports the same `fromEffect`; prefer the standalone package, and do not
+  install the CI client SDK for the bridge alone. With a different bridge, follow its existing
+  equivalent.
 - Bind the simulated implementation selected by Composition with `machine.provide({ actors })`.
   Keep that binding out of domain views. Reuse actor factories when they retain the same cache and
   error behavior across source implementations. Every actor reachable in mock mode must be simulated
   or an explicitly retained real dependency; do not inherit a live default accidentally.
-- When the installed SDK provides `effectTask(run)`, reuse it for a single action's
-  `RUN` / `running` / `done` / `failed` lifecycle. Use a dedicated machine for a multi-step flow or
-  an independent lifecycle. Do not introduce an SDK dependency solely to obtain this helper.
+- Use the bridge's `effectTask(run)` for a single action's `RUN` / `running` / `done` / `failed`
+  lifecycle. Use a dedicated machine for a multi-step flow or an independent lifecycle.
 
 ## Data and feedback
 
-With the CI bridge, actors interact with cached data through its `QueryCache` service. Use the
+When the CI client SDK React is already installed, actors interact with cached data through its
+`QueryCache` service; otherwise, actors use the project's frontend cache client. Use the
 existing frontend cache for records and reads; machine context holds flow state. Writes run through
 machine actors rather than a parallel TanStack `useMutation` lifecycle. A simulated write changes
 the backing source and then updates or invalidates the relevant queries, so a refetch retains it.
@@ -43,10 +47,10 @@ Do not run Effect programs directly from rendering or bypass the machine from a 
 
 ## Controlled scenarios
 
-When the project already offers `simulate(pace, effect)`, use it for controllable network pacing.
+When the project already offers `simulate(pace, effect)` (CI client SDK React), use it for controllable network pacing.
 Otherwise inject an equivalent scheduler or effect implementation in `simulated/`; keep timing
 out of views. Use deterministic actor outcomes and a test clock or instant pacing in tests.
 
-For the CI bridge, use its `makeTestQueryCache` layer on the test runtime rather than a hand-written
+With the CI client SDK React, use its `makeTestQueryCache` layer on the test runtime rather than a hand-written
 `QueryCache.of` double. Drive machine events and assert cache entries or recorded calls as well as
 the resulting state. Use the project's existing test runtime for other Effect bridges.

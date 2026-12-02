@@ -1,9 +1,9 @@
 ---
-name: ci-hybrid-app-structure
-description: Plan, review or integrate the hybrid structure of a CI solution turborepo app that runs standalone and, when configured, connects to Collective Intelligence (CI) through the external-apps SDK. Use when starting such an app, checking an existing one against that structure, or adding CI integration to a standalone app.
+name: ci-hybrid-app-dev-assistant
+description: Plan, review or integrate the hybrid structure of a CI solution turborepo app that runs standalone and, when configured, connects to Collective Intelligence (CI) through the external-apps SDK. Mock-first: the frontend runs on simulated sources by default and binds the live backend on request; frontend flows are XState machines. Use when starting such an app, checking an existing one against that structure, or adding CI integration to a standalone app.
 ---
 
-# CI Hybrid App Structure
+# CI Hybrid App Dev Assistant
 
 A **hybrid app** owns its database, UI and sign-in and runs standalone. With CI
 configuration present, it also signs users in through CI and exposes its actions
@@ -16,8 +16,8 @@ Placement rules stay with their owners:
   each `server` part and the backend app;
 - frontend layers, pages and authentication: `$frontend-domain-structure` and
   `$web-frontend-architect`, inside each `client` part and the frontend app;
-- frontend flow behavior (state machines with replaceable actors) and, on an
-  explicit mock request, simulated sources: `$mock-philosophy`;
+- frontend flow behavior (state machines with replaceable actors) and the
+  simulated sources of the default mock-first delivery: `$mock-philosophy`;
 - finding severity and new heuristics: `$cto-heuristics`.
 
 The contract fixes boundaries, not a stack. Name the stack the repository already
@@ -75,20 +75,47 @@ standard still comes from the project.
 
 Each multi-step or asynchronous flow of a `client` part (a submission that
 re-checks data, a connect callback, an editor that saves) is an explicit state
-machine: apply "Model behavior with state machines" from `$mock-philosophy`, and
-its XState and Effect mapping when the stack uses them. Views send events and
-render state; actors call the typed client built from the domain `model`
-contract. This holds with or without a mock.
+machine: apply "Model behavior with state machines" from `$mock-philosophy`.
+Views send events and render state; actors reach the domain `model` contract
+through a replaceable source: the simulated source by default, the typed client
+once the live backend is bound. This holds in both deliveries.
 
-**Mock delivery.** When the user explicitly asks for a mock or a simulated
-frontend, apply `$mock-philosophy` in full to the frontend. The contract a live
-source will serve stays in the domain `model` part; seeds, in-memory
-repositories and simulated actors go in the owning `client` part's `simulated/`
-subpath, and only the frontend app's composition or tests select them. The mock
-builds no backend handlers, migrations, gateway operations or CI connection.
-Going live swaps the source and its composition binding while views and
-machines stay unchanged. Without that explicit request, actors call the real
-backend.
+**XState (default).** Machines use XState 5 (`xstate`, `@xstate/react`); a
+library named in the project's accepted decisions replaces it. Apply the XState
+and Effect mapping of `$mock-philosophy`, with these hybrid-app choices:
+
+- Each machine lives in the `client` part of the domain that owns the flow,
+  with its test beside it; the frontend app's composition binds the actors with
+  `machine.provide({ actors })`.
+- With Effect, the bridge is the published package
+  `@collective-intelligence/effect-xstate` (`fromEffect`, `effectTask`,
+  `EffectRuntimeProvider`, `useEffectRuntime`), a pinned direct dependency of
+  the `client` parts and the frontend app; no local copy of its logic. It
+  carries no CI code, so it is the one `@collective-intelligence/*` package a
+  feature part may import: name it as a narrow exception in the boundary rule,
+  the import lint and the scoped guidance. The CI client SDK stays in the
+  frontend app's `integrations/`.
+- The frontend app's composition creates one Effect runtime for the page
+  lifetime and gives it through `EffectRuntimeProvider`; each actor receives it
+  in its input.
+- TanStack Query (or the project's cache) keeps every read; the machine holds
+  flow state only (step, choice, draft, error). A write runs in an actor, then
+  invalidates the affected queries.
+
+**Mock-first delivery (default).** Unless the user asks for the live backend,
+deliver the frontend against simulated sources and apply `$mock-philosophy` in
+full to the frontend. The contract a live source will serve stays in the domain
+`model` part; seeds, in-memory repositories and simulated actors go in the
+owning `client` part's `simulated/` subpath, and only the frontend app's
+composition or tests select them. The mock builds no backend handlers,
+migrations, gateway operations or CI connection. A backend that already exists
+stays in the repository, unbound, until the user asks for it.
+
+**Live backend (on request).** When the user asks for the live backend, build or
+reuse the backend owners above and swap each simulated source for the typed
+client in the frontend app's composition; views and machines stay unchanged,
+and the simulated sources stay for tests. Returning to the mock swaps the
+binding back.
 
 ### Mode matrix
 
@@ -121,10 +148,11 @@ Each invariant names its check.
    declarations use bounded timeouts; jobs are enqueued transactionally.
 7. Secrets and refresh tokens are encrypted at rest, including any CI session
    store. Check: schema review.
-8. Each multi-step or asynchronous frontend flow is a state machine with
-   replaceable actors; under a mock, only the frontend app's composition or
+8. Each multi-step or asynchronous frontend flow is a state machine (XState by
+   default) with replaceable actors; only the frontend app's composition or
    tests import `simulated/` sources. Check: a machine test per flow; import
-   search for `simulated/`.
+   search for `simulated/`; no feature part imports a `@collective-intelligence/*`
+   package other than `effect-xstate`.
 9. UI components come from the design system package (default
    `@collective-intelligence/ui-react`). Check: import search for the UI
    library outside `packages/ui/`.
@@ -140,9 +168,11 @@ lockfile, and record that version.
 Apply `$readonly`. Read the accepted decisions (grill log, spec, architecture).
 Place packages and parts through `$ci-solution-structure`, fit each `server`
 part and the backend app through their layer skills, the frontend through
-`$web-frontend-architect`, and each frontend flow as a state machine through
-`$mock-philosophy`; under an explicit mock request, plan the simulated sources
-and their composition binding in place of backend work. Return the tree, the
+`$web-frontend-architect`, and each frontend flow as an XState machine (or the accepted library) through
+`$mock-philosophy`. By default, plan the simulated sources and their composition
+binding in place of backend work, and name the backend owners as the later live
+target; plan backend work only when the user asks for the live backend. Return
+the tree, the
 filled mode matrix, the list of frontend flows with their machines, one traced
 flow per mode (standalone member → action; CI agent tool → action), and the open
 decisions. Complete when every contract owner has concrete content in the tree
