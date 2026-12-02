@@ -16,6 +16,8 @@ Placement rules stay with their owners:
   each `server` part and the backend app;
 - frontend layers, pages and authentication: `$frontend-domain-structure` and
   `$web-frontend-architect`, inside each `client` part and the frontend app;
+- frontend flow behavior (state machines with replaceable actors) and, on an
+  explicit mock request, simulated sources: `$mock-philosophy`;
 - finding severity and new heuristics: `$cto-heuristics`.
 
 The contract fixes boundaries, not a stack. Name the stack the repository already
@@ -63,6 +65,23 @@ domain `client` part. One shell per audience under the app's
 configured mode; the CI client SDK binding lives in the frontend app's
 `integrations/`.
 
+Each multi-step or asynchronous flow of a `client` part (a submission that
+re-checks data, a connect callback, an editor that saves) is an explicit state
+machine: apply "Model behavior with state machines" from `$mock-philosophy`, and
+its XState and Effect mapping when the stack uses them. Views send events and
+render state; actors call the typed client built from the domain `model`
+contract. This holds with or without a mock.
+
+**Mock delivery.** When the user explicitly asks for a mock or a simulated
+frontend, apply `$mock-philosophy` in full to the frontend. The contract a live
+source will serve stays in the domain `model` part; seeds, in-memory
+repositories and simulated actors go in the owning `client` part's `simulated/`
+subpath, and only the frontend app's composition or tests select them. The mock
+builds no backend handlers, migrations, gateway operations or CI connection.
+Going live swaps the source and its composition binding while views and
+machines stay unchanged. Without that explicit request, actors call the real
+backend.
+
 ### Mode matrix
 
 | Concern | Standalone | CI connected |
@@ -94,6 +113,10 @@ Each invariant names its check.
    declarations use bounded timeouts; jobs are enqueued transactionally.
 7. Secrets and refresh tokens are encrypted at rest, including any CI session
    store. Check: schema review.
+8. Each multi-step or asynchronous frontend flow is a state machine with
+   replaceable actors; under a mock, only the frontend app's composition or
+   tests import `simulated/` sources. Check: a machine test per flow; import
+   search for `simulated/`.
 
 ## Modes
 
@@ -105,8 +128,11 @@ lockfile, and record that version.
 
 Apply `$readonly`. Read the accepted decisions (grill log, spec, architecture).
 Place packages and parts through `$ci-solution-structure`, fit each `server`
-part and the backend app through their layer skills, and the frontend through
-`$web-frontend-architect`. Return the tree, the filled mode matrix, one traced
+part and the backend app through their layer skills, the frontend through
+`$web-frontend-architect`, and each frontend flow as a state machine through
+`$mock-philosophy`; under an explicit mock request, plan the simulated sources
+and their composition binding in place of backend work. Return the tree, the
+filled mode matrix, the list of frontend flows with their machines, one traced
 flow per mode (standalone member → action; CI agent tool → action), and the open
 decisions. Complete when every contract owner has concrete content in the tree
 and every invariant has a planned check.
