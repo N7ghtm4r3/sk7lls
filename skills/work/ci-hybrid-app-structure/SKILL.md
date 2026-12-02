@@ -65,6 +65,14 @@ domain `client` part. One shell per audience under the app's
 configured mode; the CI client SDK binding lives in the frontend app's
 `integrations/`.
 
+Screens use `@collective-intelligence/ui-react` by default, re-exported by the
+solution's design system package under `packages/ui/` (placed by
+`$ci-solution-structure`); a library named in the project's accepted decisions
+replaces it. `client` parts and the frontend app import components only from
+that package, and a missing piece is added there. This settles the
+design-system input `$web-frontend-architect` asks for; the composition
+standard still comes from the project.
+
 Each multi-step or asynchronous flow of a `client` part (a submission that
 re-checks data, a connect callback, an editor that saves) is an explicit state
 machine: apply "Model behavior with state machines" from `$mock-philosophy`, and
@@ -117,6 +125,9 @@ Each invariant names its check.
    replaceable actors; under a mock, only the frontend app's composition or
    tests import `simulated/` sources. Check: a machine test per flow; import
    search for `simulated/`.
+9. UI components come from the design system package (default
+   `@collective-intelligence/ui-react`). Check: import search for the UI
+   library outside `packages/ui/`.
 
 ## Modes
 
