@@ -1,6 +1,6 @@
 ---
 name: equinox-solution-pipeline
-description: Design, implement, or review the Equinox Compose Multiplatform application release pipeline on GitHub Actions, using the established Axion, Gradle Play Publisher, Apple Actions, JReleaser, and Vercel flow for Android, iOS, desktop, and web.
+description: Design, implement, or review the Equinox Compose Multiplatform application release pipeline on GitHub Actions, using the established Axion, Gradle Play Publisher, Apple Actions, JReleaser, and Vercel flow for Android, iOS, desktop, and web. Use also for read-only context ingestion to understand its flow and compare relevant pipelines in other repositories.
 ---
 
 # Equinox Solution Pipeline
@@ -19,6 +19,29 @@ This application profile specializes the base in these areas:
 - Allow repository-local YAML composite actions for genuinely shared steps that compose existing native commands and actions. This extends the base's workflow-only glue boundary and local-action restriction; its limits on custom release logic and executable helper scripts still apply. Include composite action contents in simplification, static validation, and the final security review.
 
 Read [references/vercel.md](references/vercel.md) when designing, implementing, or explaining the Web publisher or its activation.
+
+## Ingest pipeline context before design
+
+When this skill is invoked, complete the base discovery and this read-only comparison before proposing changes. Establish from the request whether the user wants context collection, design, implementation, or review. Reuse evidence already inspected in the conversation when its revision and applicability remain relevant.
+
+First map the target repository's actual flow: triggers, job dependencies, build/test order, runner boundaries, artifact producers and consumers, publication gates, and failure or recovery behavior. Read existing run results and logs where available; record uncertainties instead of executing repository code during discovery.
+
+Then inspect a bounded, relevant selection of pipelines in **other repositories**. Select examples by the platform, tooling, workflow responsibility, or failure boundary under investigation; a complete Compose Multiplatform match is not required. Prefer maintained projects and official examples. Read the actual workflows and referenced actions or scripts needed to understand their behavior, supplemented by primary documentation and relevant upstream issues. Search snippets and matching action names alone are insufficient evidence.
+
+Compare the dimensions that matter to the current question:
+
+- stage order, build/test separation, artifact transfers, gates, and publication ownership;
+- runner OS, architecture, CPU, memory, disk, virtualization, and hosted-runner tier;
+- pinned action/tool versions and dynamically downloaded dependencies that those pins do not fix;
+- caches, parallelism, timeouts, retries, cancellation, diagnostics, and recovery.
+
+Check whether the external jobs are enabled and whether their conditions allow execution. Where accessible, inspect recent run results and logs for the cited revision. Configuration does not prove successful execution; a green run does not prove a retry or fallback was exercised. Mark unavailable execution evidence and resource details as unknown.
+
+Return a compact context brief in the conversation: the current flow, a comparison table with source links and inspected revisions or access dates, applicable patterns, material differences, and unresolved questions. Separate observed facts from hypotheses. Similar symptoms or an upstream issue do not establish this repository's root cause. Treat external choices as candidates, and identify the local evidence or validation needed before adopting them.
+
+This phase only collects context: do not edit repositories, install or execute external code, or launch or rerun pipelines. Save a report only when requested. Respect access constraints and state the sample's limits; never claim an exhaustive survey. Stop collecting examples when the relevant patterns and compatibility gaps are clear and further sources repeat them.
+
+Done when the flow and comparison are grounded in cited evidence and unknowns are explicit. For context-only requests, finish with the brief. Otherwise continue the requested design, implementation, or review using this context within the existing authorization boundary; a read-only request remains read-only.
 
 ## Established release flow
 
