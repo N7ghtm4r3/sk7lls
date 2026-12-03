@@ -1,6 +1,6 @@
 ---
 name: ci-hybrid-app-dev-assistant
-description: Plan, review or integrate the hybrid structure of a CI solution turborepo app that runs standalone and, when configured, connects to Collective Intelligence (CI) through the external-apps SDK. Mock-first: the frontend runs on simulated sources by default and binds the live backend on request; frontend flows are XState machines. Use when starting such an app, checking an existing one against that structure, or adding CI integration to a standalone app.
+description: Plan, review or integrate the hybrid structure of a CI solution turborepo app that runs standalone and, when configured, connects to Collective Intelligence (CI) through the external-apps SDK. Reference implementation: next-effect-app. Mock-first: the frontend runs on simulated sources by default and binds the live backend on request; frontend flows are XState machines. Use when starting such an app, checking an existing one against that structure, or adding CI integration to a standalone app.
 ---
 
 # CI Hybrid App Dev Assistant
@@ -20,12 +20,33 @@ Placement rules stay with their owners:
   simulated sources of the default mock-first delivery: `$mock-philosophy`;
 - finding severity and new heuristics: `$cto-heuristics`.
 
-The contract fixes boundaries, not a stack. Name the stack the repository already
-uses; examples in a plan follow that stack.
+The contract fixes boundaries. The stack is the repository's, or for a new app
+the reference's; examples in a plan follow that stack.
 
 Every mode starts read-only: apply `$readonly` for inspection, checks and
 proposals. Only `integrate` writes code, and only after the user confirms its
 plan; that confirmation authorizes exactly the changes in the confirmed plan.
+
+## Reference implementation
+
+`collective-intelligence-solutions/next-effect-app` is the reference CI
+solution: Next.js App Router web app, Effect v4 app API, Bun and Turborepo, the
+`$ci-solution-structure` layout, the `$frontend-domain-structure` layers, XState
+flows with Effect actors, TanStack Query, the design system and the tooling. Read
+its default branch and record the commit read.
+
+- Each choice the project's accepted decisions leave open (framework and
+  versions, app folders, routing, providers, modules, tests, lint, package
+  manager) takes the reference's answer, cited by file.
+- A proposal that departs from the reference is an open decision for the user,
+  with the reference's choice as the recommendation.
+- The hybrid contract below stays authoritative where the reference has no owner
+  or differs, because the reference is a CI-first project: CI-neutral domain
+  parts and the CI-less boot, the backend app with process roles and `worker`,
+  local sign-in and the member model, the tool catalog and gateway, and the
+  XState–Effect bridge (the reference takes it from the CI client SDK; a hybrid
+  app uses `@collective-intelligence/effect-xstate`). Name each such divergence
+  with its reason.
 
 ## Hybrid contract
 
@@ -36,8 +57,8 @@ plan; that confirmation authorizes exactly the changes in the confirmed plan.
   `packages/products/<product>/<domain>/`, machinery in `packages/modules/`, and
   two composition apps: a backend app (server root) and a frontend app (routes
   and shells). Take their folder and package names from the project's accepted
-  decisions; with none, use `apps/backend` and `apps/frontend`. A precedent
-  repository's names are not a default.
+  decisions; with none, use the reference's `apps/web` for the frontend app and
+  `apps/backend` for the backend app.
 - The HTTP contract lives in each domain's `model` part; the frontend app calls
   it through the typed client. An OpenAPI document generated from the backend
   app serves external consumers only.
@@ -165,7 +186,8 @@ lockfile, and record that version.
 
 ### plan <app or scope>
 
-Apply `$readonly`. Read the accepted decisions (grill log, spec, architecture).
+Apply `$readonly`. Read the accepted decisions (grill log, spec, architecture)
+and the reference implementation; fill every open choice from the reference.
 Place packages and parts through `$ci-solution-structure`, fit each `server`
 part and the backend app through their layer skills, the frontend through
 `$web-frontend-architect`, and each frontend flow as an XState machine (or the accepted library) through
@@ -181,7 +203,9 @@ and every invariant has a planned check.
 ### review [path]
 
 Apply `$readonly`. Mark each invariant and each contract owner *holds*,
-*violated* or *unknown*, with `path:line` evidence. Verify each check by
+*violated* or *unknown*, with `path:line` evidence. List each divergence from
+the reference that no accepted decision or contract rule justifies as an open
+decision. Verify each check by
 inspection: imports, tests present, declarations, schema; run `turbo boundaries`
 and the Layout Guard when they are non-mutating. Run a command only
 when it is known to be non-mutating; otherwise mark the verdict *unknown* and
