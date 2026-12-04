@@ -16,11 +16,23 @@ Use this workflow when explicitly invoked. Establish the requested section,
 its UX objective, and the relevant project from the conversation. Ask only
 for information that prevents a useful proposal.
 
+When the request covers several sections, list them first and run each as
+its own proposal, one section per turn. Start with the shell that frames the
+others (navigation and page layout), then follow the order in which sections
+depend on each other. Close or explicitly park a section's decision before
+presenting the next, and carry it into later sections as inherited.
+
 Read [readonly](../readonly/SKILL.md) as the inspection constraint and
 [show-me](../show-me/SKILL.md) for rendered presentation. Resolve dependencies
 through the host's skill catalog or installed sibling directories. In a
 categorized source checkout, locate each skill by name. If a required
 dependency is unavailable, report it before proceeding.
+
+For app screens (lists, editors, dashboards, settings, admin views), also
+read the [app screens](../design-taste-frontend/references/app-screens.md)
+reference of design-taste-frontend for the screen's jobs, its one question,
+the shell archetypes, and the states each block needs. Apply it inside the
+app's existing identity; its art-direction run stays out of scope.
 
 Keep inspection and iteration read-only. Build previews in memory through
 the host's presentation tools. File creation, including temporary files,
@@ -45,6 +57,12 @@ Observe the live section only through operations compatible with readonly.
 When observation would require launching, building, installing, changing
 settings, or running application flows, use accessible source and supplied
 captures instead. Explain the missing evidence.
+
+Read the requirement or specification sources that define the section, so
+each proposal shows its real fields, actions, roles, and states. A proposal
+element that adds behavior those sources lack, such as a new action or rule,
+is a requirement question: mark it in the preview and ask the user to keep
+or drop it.
 
 Keep these distinctions visible where they affect the proposal:
 
@@ -112,6 +130,31 @@ proposals and assets again; previous approval is not a privacy guarantee.
 
 Complete this check before rendering or persisting the artifact.
 
+## Offer directions
+
+Open each section with two genuinely different directions, labelled A and
+B, rendered against the same synthetic scenario. When only one reasonable
+layout exists, show it alone and say why. Precede them with one line on what
+the app shows today. Under each direction, list its main advantages and
+costs. Mark one as recommended and give the reason in one or two sentences
+tied to the section's jobs and the decisions already made. Ask the user to
+answer with the letter, optionally with notes.
+
+Handle the answer as the selected direction:
+
+- A request to combine directions produces hybrids (C1, C2, …) of the named
+  ones, with a recommendation.
+- A request for more options produces variants of the leaning direction
+  (A1, A2, …), each changing one meaningful aspect, with a recommendation.
+- A rule the user states for one section that applies across the app, such
+  as how blocks load or how empty blocks speak, becomes an inherited
+  decision: apply it to later sections without asking again, and say so
+  once.
+
+Keep a running record in chat of each section's selected direction, notes,
+inherited rules, and open questions. Restate the relevant part when a later
+proposal depends on it.
+
 ## Build and iterate on an interactive preview
 
 Implement the interactions needed to evaluate the requested section.
@@ -124,7 +167,8 @@ from the real application.
 
 Use semantic controls, accessible labels, keyboard operation, and visible
 focus. Include realistic synthetic edge cases when they affect the design,
-such as long labels, empty results, or validation errors.
+such as loading, empty, populated, and problem states, long labels, or
+validation errors.
 
 Verify layout at relevant viewport sizes and exercise the proposed
 interactions in the isolated preview using readonly-compatible tools.
@@ -224,6 +268,10 @@ commits, pushes, and deployment require separate user instructions.
 A preview iteration is complete when the interactive proposal is rendered,
 its fidelity and verification limits are clear, and the synthetic-content
 check has passed.
+
+A multi-section request is complete when every listed section has a
+selected direction or an explicitly parked question, and the running record
+lists them.
 
 A save is complete when the confirmed version exists as the single HTML
 file at the agreed path, with its approved asset dependencies, interactions,
