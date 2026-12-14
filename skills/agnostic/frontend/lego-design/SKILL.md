@@ -22,7 +22,7 @@ model:
 ```
 app/
 ├── models/                      domain models only
-│   └── <domain>/                optional grouping (events/)
+│   └── <domain>/                optional grouping by domain
 ├── repositories/                data access for the models
 ├── helpers/                     stateful app infrastructure: session, network client, navigation
 ├── utils/                       pure functions: input → output, no state
@@ -32,26 +32,36 @@ app/
     │   └── components/          design-system components
     │       └── <kind>/          optional grouping by kind (pickers/, form/)
     ├── components/              sets
-    │   └── <domain>/            one folder per domain (events/, members/)
+    │   └── <domain>/            one folder per domain (users/, orders/)
     ├── screens/                 scenes
     │   └── <feature>/
-    │       └── components/      pieces used by this feature only
+    │       ├── presenter/       UI entry point (screen, pane, dialog)
+    │       ├── presentation/    state holder (ViewModel, store, controller)
+    │       ├── components/      pieces used by this feature only
+    │       ├── states/          optional: UI state types
+    │       └── models/          optional: models used by this feature only
     ├── panes/                   scenes, when the app has panes
-    │   └── <feature>/
-    │       └── components/
+    │   └── <feature>/           same layout as screens/<feature>/
     └── dialogs/                 scenes, when the app has standalone dialogs
-        └── <feature>/
-            └── components/
+        └── <feature>/           same layout as screens/<feature>/
 ```
 
-Inside a feature folder, everything beside `components/` (state holders, UI state, entry
-composable or page) follows the project's own conventions.
+Inside a feature:
+
+- `presenter/` holds the entry point. It is the only place that connects the state holder to the
+  components.
+- `presentation/` holds the state holder.
+- `components/` holds the scene pieces; they receive state and callbacks from the presenter.
+- `states/` and `models/` exist only when the feature needs them. A feature with only an entry
+  point, such as a simple dialog, has only `presenter/`.
 
 ## Placement
 
 Place a non-UI file by what it is:
 
 - A domain model → `models/`. A model holds no UI-library type.
+- A model used by a single feature → that feature's `models/`. Promote it to `models/` the moment
+  a second feature needs it.
 - Code that reads or writes models from a source → `repositories/`.
 - Code that holds state, performs I/O or depends on the running app → `helpers/`.
 - A function whose output depends only on its input → `utils/`.
