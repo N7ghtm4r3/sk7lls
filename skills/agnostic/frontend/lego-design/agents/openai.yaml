@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lego Design"
+  short_description: "Bricks, sets and scenes app structure"
+  default_prompt: "Use $lego-design to place app code: UI components as bricks (design system, no domain), sets (shared, per domain) or scenes (single feature), plus models, repositories, helpers and utils, and to check dependency direction."

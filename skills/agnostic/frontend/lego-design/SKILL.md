@@ -1,0 +1,119 @@
+---
+name: lego-design
+description: |
+  Place app code in the Lego Design structure: bricks, sets and scenes for UI components, plus
+  models, repositories, helpers and utils. Use when creating, moving or reviewing a UI component
+  or app file, deciding where it belongs, promoting a feature component to shared, or checking
+  dependency direction between folders.
+---
+
+# Lego Design
+
+Lego Design gives every file one owner. For UI components the owner is chosen by two questions:
+does it know the domain models, and how many features use it. Three leading words carry the UI
+model:
+
+- **Brick**: a design-system piece. Knows no domain model.
+- **Set**: a shared piece built from bricks around one domain. Knows the domain models.
+- **Scene**: a feature (screen, pane, dialog) and the pieces only it uses.
+
+## Structure
+
+```
+app/
+├── models/                      domain models only
+│   └── <domain>/                optional grouping (events/)
+├── repositories/                data access for the models
+├── helpers/                     stateful app infrastructure: session, network client, navigation
+├── utils/                       pure functions: input → output, no state
+└── ui/
+    ├── designsystem/            bricks
+    │   ├── theme/               colors, typography, shapes, icons/
+    │   └── components/          design-system components
+    │       └── <kind>/          optional grouping by kind (pickers/, form/)
+    ├── components/              sets
+    │   └── <domain>/            one folder per domain (events/, members/)
+    ├── screens/                 scenes
+    │   └── <feature>/
+    │       └── components/      pieces used by this feature only
+    ├── panes/                   scenes, when the app has panes
+    │   └── <feature>/
+    │       └── components/
+    └── dialogs/                 scenes, when the app has standalone dialogs
+        └── <feature>/
+            └── components/
+```
+
+Inside a feature folder, everything beside `components/` (state holders, UI state, entry
+composable or page) follows the project's own conventions.
+
+## Placement
+
+Place a non-UI file by what it is:
+
+- A domain model → `models/`. A model holds no UI-library type.
+- Code that reads or writes models from a source → `repositories/`.
+- Code that holds state, performs I/O or depends on the running app → `helpers/`.
+- A function whose output depends only on its input → `utils/`.
+
+Place a UI component or UI type with these questions, in order. The first match wins.
+
+1. It imports a domain model, a repository, a helper, or a type from a feature → it is not a brick.
+2. It is used by a single feature → **scene** piece.
+3. It is used by two or more features → **set**.
+4. Otherwise → **brick**.
+
+Rules that come with each UI layer:
+
+- **Brick**: inputs are text, colors, icons, state values and callbacks. Navigation and actions
+  arrive as callbacks. A brick depends only on `theme/`, `utils/` and external UI libraries.
+- **Set**: built from bricks. A self-contained set may load its own data (list, search, paging).
+  State the parent must read or preset (a selection, a chosen value) arrives as a parameter with
+  change callbacks, so the parent's state holder stays the single source of truth.
+- **Scene piece**: promote it to a set the moment a second feature needs it, never before.
+- A UI-library adapter type (a wrapper around a third-party widget's model) lives in the set that
+  creates it, beside the component, not in `models/`.
+
+## Dependency direction
+
+```
+ui/screens, ui/panes, ui/dialogs → ui/components → ui/designsystem
+              ↓                        ↓
+     repositories, helpers    →    models    ←    utils
+```
+
+| Folder | Imports | Never imports |
+| --- | --- | --- |
+| `models/` | `utils/` | `ui/`, `repositories/`, `helpers/` |
+| `utils/` | external libraries only | any project folder |
+| `repositories/` | `models/`, `helpers/`, `utils/` | `ui/` |
+| `helpers/` | `models/`, `utils/` | `ui/`, `repositories/` |
+| `ui/designsystem/` | `utils/` | `models/`, `repositories/`, `helpers/`, `ui/components/`, features |
+| `ui/components/` | `ui/designsystem/`, `models/`, `repositories/`, `helpers/`, `utils/` | features |
+| a feature | everything above | other features |
+
+An import against this table is a reversed dependency. Fix it by moving the shared type down:
+into the set that uses it, or into `models/` when it carries no UI concern.
+
+## Workflow
+
+1. List the files in scope: the files the request creates, moves or reviews.
+2. For each file, record what it imports from the project and, for a UI component, count the
+   features that use it.
+3. Place each file with the Placement rules and check every import against the Dependency
+   direction table.
+4. Complete in the requested mode.
+   - **Review**: report each file with its layer, current and target path, and every rule it
+     breaks. Change no file.
+   - **Implement**: move only what the request asks for, with the VCS move command. Update the
+     module or package declaration and every import, add imports for symbols the file reached
+     implicitly from its old location, and move every platform variant of the file with it
+     (Kotlin `expect`/`actual` source sets, `.ios`/`.android`/`.web` files). Then run the
+     project's build or type check for every target it declares.
+
+## Completion
+
+- Review is complete when every file in scope has a layer and a target path, and each broken rule
+  cites the import or usage that breaks it.
+- Implement is complete when every moved file sits in its folder, no import points at an old
+  path, every platform variant sits beside its counterpart, and each declared target builds.
