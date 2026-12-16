@@ -15,7 +15,9 @@ model:
 
 - **Brick**: a design-system piece. Knows no domain model.
 - **Set**: a shared piece built from bricks around one domain. Knows the domain models.
-- **Scene**: a feature (screen, pane, dialog) and the pieces only it uses.
+- **Scene**: a feature (screen, pane, dialog) and the pieces only it uses. A **pane** is a
+  standalone scene that any other scene can import: it has its own state holder and does not know
+  its host.
 
 ## Structure
 
@@ -40,7 +42,7 @@ app/
     │       ├── components/      pieces used by this feature only
     │       ├── states/          optional: UI state types
     │       └── models/          optional: models used by this feature only
-    ├── panes/                   scenes, when the app has panes
+    ├── panes/                   standalone scenes any scene can import, when the app has panes
     │   └── <feature>/           same layout as screens/<feature>/
     └── dialogs/                 scenes, when the app has standalone dialogs
         └── <feature>/           same layout as screens/<feature>/
@@ -66,7 +68,10 @@ Place a non-UI file by what it is:
 - Code that holds state, performs I/O or depends on the running app → `helpers/`.
 - A function whose output depends only on its input → `utils/`.
 
-Place a UI component or UI type with these questions, in order. The first match wins.
+Place a feature's entry point by its kind: `screens/`, `panes/` or `dialogs/`. A pane stays in
+`panes/` however many scenes import it.
+
+Place any other UI component or UI type with these questions, in order. The first match wins.
 
 1. It imports a domain model, a repository, a helper, or a type from a feature → it is not a brick.
 2. It is used by a single feature → **scene** piece.
@@ -80,6 +85,9 @@ Rules that come with each UI layer:
 - **Set**: built from bricks. A self-contained set may load its own data (list, search, paging).
   State the parent must read or preset (a selection, a chosen value) arrives as a parameter with
   change callbacks, so the parent's state holder stays the single source of truth.
+- **Pane**: a host imports only its entry point from `presenter/`. Input from the host (a selected
+  id) arrives as a parameter, and events (a selection, a close) leave through callbacks. The state
+  holder stays private to the pane.
 - **Scene piece**: promote it to a set the moment a second feature needs it, never before.
 - A UI-library adapter type (a wrapper around a third-party widget's model) lives in the set that
   creates it, beside the component, not in `models/`.
@@ -87,9 +95,9 @@ Rules that come with each UI layer:
 ## Dependency direction
 
 ```
-ui/screens, ui/panes, ui/dialogs → ui/components → ui/designsystem
-              ↓                        ↓
-     repositories, helpers    →    models    ←    utils
+ui/screens, ui/dialogs → ui/panes → ui/components → ui/designsystem
+                             ↓            ↓
+          repositories, helpers    →    models    ←    utils
 ```
 
 | Folder | Imports | Never imports |
@@ -100,7 +108,8 @@ ui/screens, ui/panes, ui/dialogs → ui/components → ui/designsystem
 | `helpers/` | `models/`, `utils/` | `ui/`, `repositories/` |
 | `ui/designsystem/` | `utils/` | `models/`, `repositories/`, `helpers/`, `ui/components/`, features |
 | `ui/components/` | `ui/designsystem/`, `models/`, `repositories/`, `helpers/`, `utils/` | features |
-| a feature | everything above | other features |
+| `ui/panes/` | everything above; another pane's `presenter/`, without cycles | screens, dialogs, the rest of another pane |
+| `ui/screens/`, `ui/dialogs/` | everything above; from a pane, only its `presenter/` | other screens and dialogs, the rest of a pane |
 
 An import against this table is a reversed dependency. Fix it by moving the shared type down:
 into the set that uses it, or into `models/` when it carries no UI concern.
