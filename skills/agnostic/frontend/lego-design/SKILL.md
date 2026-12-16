@@ -73,10 +73,10 @@ Place a feature's entry point by its kind: `screens/`, `panes/` or `dialogs/`. A
 
 Place any other UI component or UI type with these questions, in order. The first match wins.
 
-1. It imports a domain model, a repository, a helper, or a type from a feature → it is not a brick.
+1. It knows no domain and no feature: it imports no domain model, repository, helper or feature
+   type, and holds no feature-specific content → **brick**, however many features use it.
 2. It is used by a single feature → **scene** piece.
 3. It is used by two or more features → **set**.
-4. Otherwise → **brick**.
 
 Rules that come with each UI layer:
 
@@ -84,7 +84,9 @@ Rules that come with each UI layer:
   arrive as callbacks. A brick depends only on `theme/`, `utils/` and external UI libraries.
 - **Set**: built from bricks. A self-contained set may load its own data (list, search, paging).
   State the parent must read or preset (a selection, a chosen value) arrives as a parameter with
-  change callbacks, so the parent's state holder stays the single source of truth.
+  change callbacks, so the parent's state holder stays the single source of truth. A set is a piece
+  inside a region (a user picker, an order card) and has no `presentation/`; a whole region with
+  its own state holder is a pane.
 - **Pane**: a host imports only its entry point from `presenter/`. Input from the host (a selected
   id) arrives as a parameter, and events (a selection, a close) leave through callbacks. The state
   holder stays private to the pane.
