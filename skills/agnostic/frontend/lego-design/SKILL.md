@@ -2,9 +2,9 @@
 name: lego-design
 description: |
   Place app code in the Lego Design structure: bricks, sets and scenes for UI components, plus
-  models, repositories, helpers and utils. Use when creating, moving or reviewing a UI component
-  or app file, deciding where it belongs, promoting a feature component to shared, or checking
-  dependency direction between folders.
+  models, repositories, constants, helpers and utils. Use when creating, moving or reviewing a UI
+  component or app file, deciding where it belongs, promoting a feature component to shared, or
+  checking dependency direction between folders.
 ---
 
 # Lego Design
@@ -26,6 +26,7 @@ app/
 ├── models/                      domain models only
 │   └── <domain>/                optional grouping by domain
 ├── repositories/                data access for the models
+├── constants/                   fixed values shared by two or more features: ids, keys, limits
 ├── helpers/                     stateful app infrastructure: session, network client, navigation
 ├── utils/                       pure functions: input → output, no state
 └── ui/
@@ -65,6 +66,8 @@ Place a non-UI file by what it is:
 - A model used by a single feature → that feature's `models/`. Promote it to `models/` the moment
   a second feature needs it.
 - Code that reads or writes models from a source → `repositories/`.
+- A fixed value (id, key, limit) used by two or more features → `constants/`. A value used by a
+  single feature stays in that feature; promote it the moment a second feature needs it.
 - Code that holds state, performs I/O or depends on the running app → `helpers/`.
 - A function whose output depends only on its input → `utils/`.
 
@@ -81,7 +84,8 @@ Place any other UI component or UI type with these questions, in order. The firs
 Rules that come with each UI layer:
 
 - **Brick**: inputs are text, colors, icons, state values and callbacks. Navigation and actions
-  arrive as callbacks. A brick depends only on `theme/`, `utils/` and external UI libraries.
+  arrive as callbacks. A brick depends only on `theme/`, `utils/`, `constants/` and external UI
+  libraries.
 - **Set**: built from bricks. A self-contained set may load its own data (list, search, paging).
   State the parent must read or preset (a selection, a chosen value) arrives as a parameter with
   change callbacks, so the parent's state holder stays the single source of truth. A set is a piece
@@ -99,17 +103,18 @@ Rules that come with each UI layer:
 ```
 ui/screens, ui/dialogs → ui/panes → ui/components → ui/designsystem
                              ↓            ↓
-          repositories, helpers    →    models    ←    utils
+          repositories, helpers    →    models    ←    utils    ←    constants
 ```
 
 | Folder | Imports | Never imports |
 | --- | --- | --- |
-| `models/` | `utils/` | `ui/`, `repositories/`, `helpers/` |
-| `utils/` | external libraries only | any project folder |
-| `repositories/` | `models/`, `helpers/`, `utils/` | `ui/` |
-| `helpers/` | `models/`, `utils/` | `ui/`, `repositories/` |
-| `ui/designsystem/` | `utils/` | `models/`, `repositories/`, `helpers/`, `ui/components/`, features |
-| `ui/components/` | `ui/designsystem/`, `models/`, `repositories/`, `helpers/`, `utils/` | features |
+| `models/` | `utils/`, `constants/` | `ui/`, `repositories/`, `helpers/` |
+| `constants/` | external libraries only | any project folder |
+| `utils/` | `constants/`, external libraries | any other project folder |
+| `repositories/` | `models/`, `helpers/`, `utils/`, `constants/` | `ui/` |
+| `helpers/` | `models/`, `utils/`, `constants/` | `ui/`, `repositories/` |
+| `ui/designsystem/` | `utils/`, `constants/` | `models/`, `repositories/`, `helpers/`, `ui/components/`, features |
+| `ui/components/` | `ui/designsystem/`, `models/`, `repositories/`, `helpers/`, `utils/`, `constants/` | features |
 | `ui/panes/` | everything above; another pane's `presenter/`, without cycles | screens, dialogs, the rest of another pane |
 | `ui/screens/`, `ui/dialogs/` | everything above; from a pane, only its `presenter/` | other screens and dialogs, the rest of a pane |
 
