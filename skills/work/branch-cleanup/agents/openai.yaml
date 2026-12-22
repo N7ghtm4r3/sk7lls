@@ -1,0 +1,4 @@
+interface:
+  display_name: "Branch Cleanup"
+  short_description: "Delete proven-merged branches, review the rest in blocks"
+  default_prompt: "Use $branch-cleanup to find the branches of this repository that are 100% merged, propose them for deletion, then show me the inactive ones in blocks so I can decide."
