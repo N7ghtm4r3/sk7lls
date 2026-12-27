@@ -58,7 +58,7 @@ An icon customization does not automatically authorize edits to global theme or 
 
 ### Develop and preserve the selected artwork
 
-For new concepts, vary the dimensions the user wants to explore: monogram construction, typography, geometry, weight, palette, or surface treatment. Preserve the other selected properties. Distinguish a candidate's label from the literal glyph it depicts.
+For new concepts, vary the dimensions the user wants to explore: monogram construction, typography, geometry, weight, palette, or surface treatment. Preserve the other selected properties. Distinguish a candidate's label from the literal glyph it depicts. For a store-bound icon, let [aso's store icon concepts](references/aso-usage.md#scope-for-app-identity) inform the candidates.
 
 Use appropriate image-generation or editing capabilities when visual design work requires them. Once a candidate is selected, retain its source artwork or alpha mask. Produce platform exports from that source with controlled sizing, color, alpha, and format conversion; do not regenerate the design independently for each target. If the user requests a new color or design, revise the source and propagate that revision consistently.
 

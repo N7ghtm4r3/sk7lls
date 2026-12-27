@@ -46,7 +46,7 @@ Completion: the relevant choices are settled by explicit selection, retained app
 
 Show playable drafts using the host's media support, organized by locale and target with labels for the destination, version, and output profile. Include poster thumbnails or a contact sheet when helpful, but do not substitute them for playback of the actual video. Report an unavailable playback capability rather than claiming the video was shown.
 
-Iterate the video in response to user feedback. Prior approval of static artwork fixes the supplied direction; the video's story, sequence, rhythm, and sound still need their own review. Preserve the direction unless the user changes it, and propagate shared corrections consistently.
+Iterate the video in response to user feedback. Prior approval of static artwork fixes the supplied direction; the video's story, sequence, rhythm, and sound still need their own review. Preserve the direction unless the user changes it, and propagate shared corrections consistently. Apply the [aso video review](aso-usage.md#scope-for-app-identity) to each draft and show the findings with it.
 
 Once the video direction is accepted, render the requested locale and target variants and show the final playable exports together for review and selection, including localized text, narration, and subtitles when present. Adapt each variant to its destination requirements rather than assuming one master file is accepted everywhere. Mark unavailable combinations and incomplete variants explicitly.
 

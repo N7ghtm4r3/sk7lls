@@ -25,7 +25,7 @@ Completion: the current type, requested output profiles, source requirements, an
 
 Inventory the approved sources required by the current type for the selected locales and targets. Choose a representative source set and output profile that communicate the intended capability or message and provide a useful test for the proposed composition. State the source, type, locale, and target represented by the sample; reuse the user's choice when one exists.
 
-Use [cinetic in reference mode](cinetic-usage.md#reference-mode) for product detail, brand, copy, typography, and composition decisions. Read the relevant sources; do not start the film workflow. Request a missing source or return to the affected capture state only when needed rather than recollecting the entire set.
+Use [cinetic in reference mode](cinetic-usage.md#reference-mode) for product detail, brand, typography, and composition decisions, and [app-marketing-copy](marketing-copy-usage.md) for caption and banner wording. For screenshots without an agreed count or order, apply [aso's screenshot planning](aso-usage.md#scope-for-app-identity). Read the relevant sources; do not start the film workflow. Request a missing source or return to the affected capture state only when needed rather than recollecting the entire set.
 
 Completion: traceable approved sources appropriate to the current type, a resolved production brief, and enough identity material to propose the sample.
 
@@ -52,6 +52,8 @@ Completion: the complete requested series for the current type is rendered, or e
 ## Review the full gallery
 
 Use the [interactive gallery contract](brand-captures.md#show-and-revise-interactive-galleries) for the derived images: groups or tabs by locale and target, thumbnails, an enlarged viewer, navigation, stable IDs, and counts. Keep the sample identifiable alongside the series. Label asset types and any requested store or device profiles clearly.
+
+For screenshots, apply the [aso screenshot gallery review](aso-usage.md#scope-for-app-identity) before asking for final approval and show the findings with the gallery.
 
 Let the user keep, exclude, add, or revise candidates. Local corrections affect the relevant assets; a change to the shared direction returns to the sample iteration before propagation. Refresh the gallery after changes and preserve source links and stable IDs.
 
