@@ -57,7 +57,7 @@ backend/src/main/
 │       │   ├── dtos/            DTOs used by both directions or nested
 │       │   │   ├── requests/
 │       │   │   ├── responses/
-│       │   │   └── converters/  conversions an entity cannot do alone
+│       │   │   └── converters/  every entity-to-DTO mapping
 │       │   └── queries/         batch synchronization only
 │       │       ├── batch/       BatchQuery implementations
 │       │       ├── items/       batch items
@@ -92,6 +92,13 @@ Ask in order. The first match wins.
 
 A scope provider goes in `services/scope/`, whichever domain owns the entity it scopes.
 
+## DTO conversion
+
+Every entity-to-DTO mapping lives in `dtos/converters/<Entity>DtoConverters`: a class with a
+private constructor and static methods, one per DTO, single item or list. The entity stays
+`DTOConvertible` and its `convertToRelatedDTO` delegates to that class. List methods use
+`DtoUtil`. Services call the converter and build no response DTO from an entity themselves.
+
 ## Equinox building blocks
 
 | File | Layer | Built on |
@@ -102,6 +109,7 @@ A scope provider goes in `services/scope/`, whichever domain owns the entity it 
 | Scope provider | `services/scope/` | `Scoped`, `@ScopeProvider` |
 | Entity | `entities/` | `EquinoxItem`, `@EmptyConstructor`, `DTOConvertible` for its response |
 | Request and response DTO | `dtos/` | `@DtoRequest`, `@DtoResponse`, `@DTO` |
+| Converter | `dtos/converters/` | `DtoUtil.convertToDTOs` |
 | Batch synchronization | `queries/` | `@BatchQueryImpl`, `@BatchQueryItem`, `@BatchSyncProcedureImpl` |
 | Event emitter and consumer | `events/`, consumer domain | `@EventsNotifier`, `@EventsHandler`, `@EventConsumer` |
 | Validator | `validation/validators/` | `@ConstraintValidatorDefinition` |
@@ -119,8 +127,9 @@ controllers → services → repositories → entities → dtos
 | `controllers/` | own services, DTOs, authorization annotations, the authenticated user entity | repositories, queries |
 | `services/` | own layers, other domains' services and entities, shared packages | controllers, other domains' repositories |
 | `repositories/` | entities, contract | services, controllers |
-| `entities/` | other entities, DTOs they convert to, contract | repositories, services |
+| `entities/` | other entities, DTOs and converters for their conversion, contract | repositories, services |
 | `dtos/` | other DTOs, validation annotations, contract | entities (`converters/` excepted) |
+| `dtos/converters/` | entities, DTOs, contract | repositories, services, controllers |
 | `queries/` | own items, contract | services, controllers |
 | `services/scope/` | services and entities of the domains it connects | controllers, repositories |
 | `authorization/policies/` | repositories, entities | controllers |
