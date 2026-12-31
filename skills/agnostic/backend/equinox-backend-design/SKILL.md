@@ -191,5 +191,3 @@ That declaration is allowed; calling the repository from the controller is not.
 
 - Review: every file has an owner and a target path, and each broken rule cites its import.
 - Implement: every file sits in its folder, no import points at an old path, the build passes.
-- Both: every `@Is<Role>` expression names an existing policy bean and method. The compiler does
-  not check that string.
