@@ -1,0 +1,4 @@
+interface:
+  display_name: "Equinox Backend Design"
+  short_description: "Domain and layer structure for Equinox backends"
+  default_prompt: "Use $equinox-backend-design to place backend code by contract, domain or shared package, and to check dependency direction."
