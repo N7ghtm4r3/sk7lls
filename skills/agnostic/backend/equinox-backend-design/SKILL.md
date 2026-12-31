@@ -3,8 +3,8 @@ name: equinox-backend-design
 description: |
   Place backend code in the Equinox Backend Design structure: client contract, domain packages
   with their layers and shared packages. Use when creating, moving or reviewing a file of a
-  Spring backend built on Equinox, adding a domain or an endpoint, or checking dependency
-  direction between packages.
+  Spring backend built on Equinox, adding a domain or an endpoint, customizing its security or
+  Spring configuration, or checking dependency direction between packages.
 ---
 
 # Equinox Backend Design
@@ -27,10 +27,15 @@ core/  (shared module)
 backend/src/main/
 ├── java/<base>/<app>/
 │   ├── Launcher                 composition root
-│   ├── authorization/
-│   │   ├── AuthorizationExpressions
-│   │   ├── annotations/         @Is<Role> meta-annotations
-│   │   └── policies/            <Entity>AccessPolicy
+│   ├── configuration/           indexes, static resources, CORS, user locale
+│   ├── security/                same folders as Equinox's environment.security
+│   │   ├── authentication/      authentication token
+│   │   ├── authorization/
+│   │   │   ├── AuthorizationExpressions
+│   │   │   ├── annotations/     @Is<Role> meta-annotations
+│   │   │   └── policies/        <Entity>AccessPolicy
+│   │   ├── configuration/       filter chain and filter beans
+│   │   └── filters/             token filter
 │   ├── validation/
 │   │   ├── annotations/         constraint annotations
 │   │   └── validators/          their validators
@@ -66,7 +71,7 @@ backend/src/main/
 │       └── notifications/       application event consumers
 └── resources/
     ├── app.properties
-    ├── equinox.config
+    ├── equinox.config           server secret, resource folders, default profile picture
     └── lang/custom_messages.properties
 ```
 
@@ -90,7 +95,9 @@ Ask in order. The first match wins.
 2. It belongs to one business area → that **domain**, in the layer of its kind.
 3. It serves several domains → the **shared** package of its role.
 
-A scope provider goes in `services/scope/`, whichever domain owns the entity it scopes.
+Three kinds skip question 2, whichever domain owns their entity: a scope provider goes in
+`services/scope/`, an access policy and its annotations go in `security/authorization/`, an
+indexes creator goes in `configuration/`.
 
 ## DTO conversion
 
@@ -98,6 +105,34 @@ Every entity-to-DTO mapping lives in `dtos/converters/<Entity>DtoConverters`: a 
 private constructor and static methods, one per DTO, single item or list. The entity stays
 `DTOConvertible` and its `convertToRelatedDTO` delegates to that class. List methods use
 `DtoUtil`. Services call the converter and build no response DTO from an entity themselves.
+
+## Security and configuration
+
+Equinox ships working defaults: `SecurityConfig` (stateless chain and token filter),
+`MessageSourceConfig` and `EquinoxLocaleConfig`. Add a class only where the backend departs from
+them, and report an app copy of a default as a broken rule.
+
+| Need | File |
+| --- | --- |
+| Change public paths, chain settings or the access denied response | `security/configuration/`: `SecurityConfig` subclass overriding the matching protected method |
+| Own every chain rule | `security/configuration/`: `SecurityFilterChain` bean that declares all public paths and adds the token filter |
+| Grant authorities or skip token processing | `security/filters/`: `EquinoxTokenAuthenticationFilter` subclass, declared in `security/configuration/` with a disabled `FilterRegistrationBean` |
+| Carry extra authentication state | `security/authentication/`: `EquinoxUserAuthentication` subclass |
+| Allow only the requested user | Equinox `@IsAuthorizedUser` on the endpoint, no new file |
+| Allow only a role on an entity | `security/authorization/`: `@Is<Role>` annotation and `<Entity>AccessPolicy` |
+| Create table indexes | `configuration/`: `IndexesCreator` subclass, a `@Component` whose `createIndexes` runs on `@PostConstruct` |
+| Serve static resources or set CORS | `configuration/`: one `@Configuration` class each |
+| Change how the user locale is resolved | `configuration/`: `EquinoxUserLocaleResolver` and `EquinoxEnvironmentService` subclasses, registered in `Launcher` with `initialize` before the first `getInstance()` |
+| Set server secret storage, resource folders or the default profile picture | `resources/equinox.config`, no class |
+| Add or translate messages | `resources/lang/custom_messages*.properties`, no class |
+
+Prefer the `SecurityConfig` subclass: a custom chain inherits none of the Equinox rules. When an
+explicit `@ComponentScan` covers Equinox's `environment.security`, add
+`AutoConfigurationExcludeFilter` to it, so the defaults load after the app's beans and yield to them.
+
+Before writing one of these classes, read its page in `N7ghtm4r3/Equinox`, at the tag
+`equinox-backend/<version>` the backend depends on: `docs/backend/Configurations.md`,
+`docs/backend/Security/`, or `docs/backend/APIs/` for indexes and locale.
 
 ## Equinox building blocks
 
@@ -132,7 +167,10 @@ controllers → services → repositories → entities → dtos
 | `dtos/converters/` | entities, DTOs, contract | repositories, services, controllers |
 | `queries/` | own items, contract | services, controllers |
 | `services/scope/` | services and entities of the domains it connects | controllers, repositories |
-| `authorization/policies/` | repositories, entities | controllers |
+| `configuration/` | shared packages, users entity, contract | controllers, services, repositories |
+| `security/authentication/`, `security/filters/` | each other, users entity and repository | controllers, services |
+| `security/authorization/policies/` | repositories, entities | controllers |
+| `security/configuration/` | the other `security/` packages, users repository, contract | controllers, services |
 
 Equinox generic base types may require a controller to name its repository as a type argument.
 That declaration is allowed; calling the repository from the controller is not.
@@ -153,3 +191,5 @@ That declaration is allowed; calling the repository from the controller is not.
 
 - Review: every file has an owner and a target path, and each broken rule cites its import.
 - Implement: every file sits in its folder, no import points at an old path, the build passes.
+- Both: every `@Is<Role>` expression names an existing policy bean and method. The compiler does
+  not check that string.
