@@ -1,0 +1,4 @@
+interface:
+  display_name: "Render Scene"
+  short_description: "Render objects to scale with movable and fixed elements"
+  default_prompt: "Use $render-scene to show this object to scale in its space and let me move it."
